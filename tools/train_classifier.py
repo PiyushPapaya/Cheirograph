@@ -38,7 +38,7 @@ from pathlib import Path
 import numpy as np
 
 from batch_io import find_csvs, load_batch, session_key
-from train_baseline import FEATURE_SETS, features, knn_predict
+from train_baseline import FEATURE_SETS, features, knn_predict, standardise_fit
 
 HIDDEN = 32
 MARGIN = 0.2
@@ -50,10 +50,6 @@ def softmax(z):
     z = z - z.max(axis=1, keepdims=True)            # shift so exp() cannot overflow
     e = np.exp(z)
     return e / e.sum(axis=1, keepdims=True)
-
-
-def standardise_fit(X):
-    return X.mean(0), X.std(0) + 1e-9
 
 
 def train_logreg(Z, yi, C, l2=1e-3, lr=0.5, steps=2000):
@@ -182,12 +178,19 @@ def predict_json(d, X):
     return scores_to_proba(d, Z)
 
 
+def _lit(v):
+    """A float32 C literal. 9 digits are enough to get the same float32 back. A whole number
+    needs a point: 0f is not a literal in C++."""
+    s = f"{v:.9g}"
+    return (s if "." in s or "e" in s else s + ".0") + "f"
+
+
 def _arr(name, a):
-    flat = ", ".join(f"{v:.9g}f" for v in np.ravel(a))
+    flat = ", ".join(_lit(v) for v in np.ravel(a))
     dims = "".join(f"[{n}]" for n in np.shape(a))
     return f"static const float {name}{dims} = {{ {flat} }};\n" if np.ndim(a) == 1 else \
         f"static const float {name}{dims} = {{\n" + "".join(
-            "  { " + ", ".join(f"{v:.9g}f" for v in row) + " },\n" for row in a) + "};\n"
+            "  { " + ", ".join(_lit(v) for v in row) + " },\n" for row in a) + "};\n"
 
 
 def export_header(d, json_name, path):

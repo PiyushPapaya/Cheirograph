@@ -10,11 +10,14 @@ Builds poses by hand, turns them into raw accel the way a real export stores it
   4. whole hand rolled 20 deg about Z, fingers straight: P5 and R5 change < 1 deg
   5. a sensor whose calUp is tilted ~27 deg (25 roll + 10 pitch): G18z reads (0,1,0) in the calibration pose
   6. no calUp in meta: G18z falls back to G18
+  6b. two calibrations in one file (batch stopped and started again): G18z uses each row's own
   7. the quat-only call features(quat, "dir") still works and matches the BatchFile call
 
 Prints PASS or FAIL per check and exits 1 on any failure.
 """
 
+import json
+import re
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -110,6 +113,25 @@ def main():
     nocal = sample(np.eye(3), [np.eye(3), mount] + [np.eye(3)] * 3)
     nocal.meta.pop("calUp")
     check("no calUp: G18z = G18 (with a warning)", np.allclose(feats(nocal, "G18z"), feats(nocal, "G18")))
+
+    # 6b: between the rows the index sensor slipped and the hand was calibrated again
+    two = sample(np.eye(3), straight)
+    two.raw = np.concatenate([two.raw, cal.raw])
+    two.meta["calUps"] = [[UP.tolist()] * 6, cal.meta["calUp"]]
+    two.meta["calRow"] = [0, 1]
+    two.meta["calUp"] = cal.meta["calUp"]                  # the file-wide one is the last
+    gz = tb.features(two, "G18z").reshape(2, 6, 3)
+    check("two calibrations in one file: both rows read (0,1,0) in G18z", np.allclose(gz, UP, atol=1e-9),
+          f"row 0 index {np.round(gz[0, 2], 3)}, row 1 index {np.round(gz[1, 2], 3)}")
+
+    # the remap matrices are typed in twice, here and in the dashboard
+    html = (Path(__file__).resolve().parent / "handrig_dashboard.html").read_text(encoding="utf-8")
+    for key, M in (("finger", tb.REMAP_FINGER), ("hand_fwd_pX", tb.REMAP_HAND)):
+        pairs = json.loads(re.search(key + r":\s*\{.*?m:(\[\[.*?\]\])", html).group(1))
+        page = np.zeros((3, 3))
+        for i, (axis, sign) in enumerate(pairs):
+            page[i, axis] = sign
+        check(f"remap {key} is the dashboard's", np.array_equal(page, M))
 
     # 7
     rng = np.random.default_rng(1)

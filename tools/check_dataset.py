@@ -25,7 +25,8 @@ one or more batch CSVs (or folders of them) written by the dashboard's
    (--goal-reps total per letter, spread over --goal-sessions sessions).
    Missing coverage is a warning, not a failure, unless --strict.
 
-Session numbers come from the file name, so rename exports first:
+The session is meta.session.id, as in training. Files without it use the number in the
+file name, so rename those first:
     handrig_batch_<letter>_<session#>_<timestamp>.csv
 (see ml/future-data-collection-plan.md).
 
@@ -42,11 +43,12 @@ from collections import defaultdict
 
 import numpy as np
 
-from batch_io import META_SCHEMA, SENSORS, find_csvs, load_batch, offsets_of
+from batch_io import META_SCHEMA, SENSORS, find_csvs, load_batch, offsets_of, session_key
 
 QUAT_NORM_TOL = 0.01      # exported at 6 decimals, so a real unit quaternion is far inside this
 ACCEL_MIN_G = 0.8         # held-still pose: |a| should be ~1 g. Wider than the
 ACCEL_MAX_G = 1.2         # noise-baseline check on purpose, it's a sanity bound
+HAND_REMAP = "hand_fwd_pX"   # REMAP_HAND in train_baseline.py
 DROPPED_G = 0.05          # firmware sends all-zero for a sensor whose read failed
 
 
@@ -65,7 +67,7 @@ def check_file(bf, problems, warnings):
         bad(f"line {lineno}: {why}")
     if bf.synthetic:
         warnings.append(f"{name}: SYNTHETIC test data, not a glove capture")
-    if bf.session == "?":
+    if session_key(bf) == "?":
         warnings.append(f"{name}: not renamed to handrig_batch_<letter>_<session#>_<ts>.csv, "
                         "session unknown")
 
@@ -73,6 +75,8 @@ def check_file(bf, problems, warnings):
         warnings.append(f"{name}: no meta line, default offsets used")
     elif not isinstance(bf.meta.get("schema"), int) or bf.meta["schema"] > META_SCHEMA:
         bad(f"unknown meta schema {bf.meta.get('schema')!r}")
+    elif bf.meta.get("handRemap", HAND_REMAP) != HAND_REMAP:
+        bad(f"handRemap {bf.meta['handRemap']!r}, the gravity features assume {HAND_REMAP!r}")
 
     n = len(bf.labels)
     if n == 0:
@@ -80,8 +84,8 @@ def check_file(bf, problems, warnings):
         return
 
     letter_in_name = name.split("_")[2].upper() if bf.session != "?" else None
-    # A POSES file holds many labels on purpose (tools/pose_labels.py).
-    if letter_in_name and letter_in_name != "POSES" and set(bf.labels) != {letter_in_name}:
+    # A set name (STARTER, FIST, POSES, ...) holds many labels on purpose.
+    if letter_in_name and len(letter_in_name) == 1 and set(bf.labels) != {letter_in_name}:
         warnings.append(f"{name}: file name says {letter_in_name} but rows are labelled "
                         f"{sorted(set(bf.labels))}")
 
@@ -127,13 +131,14 @@ def coverage_report(files, goal_reps, goal_sessions):
     counts = defaultdict(lambda: defaultdict(int))     # letter -> session -> reps
     for bf in files:
         for lab in bf.labels:
-            counts[lab][bf.session] += 1
+            counts[lab][session_key(bf)] += 1
     if not counts:
         return []
 
     sessions = sorted({s for per in counts.values() for s in per})
     print(f"\nCoverage (goal: >= {goal_reps} reps over >= {goal_sessions} sessions per letter)")
-    print("letter " + "".join(f"{'s' + s:>6}" for s in sessions) + "  total  status")
+    width = max(6, max(map(len, sessions)) + 2)
+    print("letter " + "".join(f"{'s' + s:>{width}}" for s in sessions) + "  total  status")
     short = []
     for lab in sorted(counts):
         per = counts[lab]
@@ -142,7 +147,7 @@ def coverage_report(files, goal_reps, goal_sessions):
         ok = total >= goal_reps and n_sess >= goal_sessions
         if not ok:
             short.append(lab)
-        cells = "".join(f"{per.get(s, 0):>6}" for s in sessions)
+        cells = "".join(f"{per.get(s, 0):>{width}}" for s in sessions)
         print(f"{lab:<7}{cells}  {total:>5}  {'ok' if ok else 'SHORT'}")
 
     totals = [sum(per.values()) for per in counts.values()]

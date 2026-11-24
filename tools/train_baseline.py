@@ -151,8 +151,22 @@ def gravity_zeroed(g, meta):
     """G18z: rotate each sensor's up vector by Z_s, the rotation that takes the up
     vector it saw at the session's calibration (meta calUp, model frame) onto +Y.
     So in the calibration pose every sensor reads (0,1,0), whatever its mount tilt.
-    Missing calUp for a sensor -> that sensor stays as in G18, with a warning."""
-    cal = _meta(meta, "calUp")
+    Missing calUp for a sensor -> that sensor stays as in G18, with a warning.
+
+    One file can span several calibrations (a clipped sensor forces the batch to be stopped
+    and started again). calUps lists them and calRow says which one each row was captured
+    under. Files without them use the one calUp for every row."""
+    cals, rows = _meta(meta, "calUps"), _meta(meta, "calRow")
+    if isinstance(cals, list) and isinstance(rows, list) and len(rows) == len(g):
+        out = g.copy()
+        for i, cal in enumerate(cals):
+            mine = np.array(rows) == i
+            out[mine] = _zero_rows(g[mine], cal)
+        return out
+    return _zero_rows(g, _meta(meta, "calUp"))
+
+
+def _zero_rows(g, cal):
     out = g.copy()
     for s in range(6):
         u = cal[s] if isinstance(cal, list) and len(cal) == 6 else None
@@ -235,10 +249,21 @@ HEADING_SETS = {"quat", "dir", "curl", "G18z+T3", "dir+Ghand"}
 
 # ---------- classifier ----------
 
+def standardise_fit(X):
+    """Mean and std per feature, from the training rows only.
+
+    A feature that never changes in training (R5 is exactly 0 while gravity lies along the
+    fingers) says nothing about the letter. Dividing by its std of 0 would turn the first
+    real value in a test session into 1e10, so it gets a huge std instead: scaled it is
+    about 0, as if the feature were not there."""
+    sd = X.std(0)
+    return X.mean(0), np.where(sd < 1e-6, 1e9, sd)
+
+
 def knn_predict(Xtr, ytr, Xte, k):
     # Standardise with the TRAINING set's mean/std only: using the test set's
     # statistics would leak information about it into the model.
-    mu, sd = Xtr.mean(0), Xtr.std(0) + 1e-9
+    mu, sd = standardise_fit(Xtr)
     A, B = (Xtr - mu) / sd, (Xte - mu) / sd
     dist = ((B[:, None, :] - A[None, :, :]) ** 2).sum(-1)      # (test, train)
     nearest = np.argsort(dist, axis=1)[:, :k]

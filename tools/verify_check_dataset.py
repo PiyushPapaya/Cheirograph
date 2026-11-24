@@ -187,8 +187,28 @@ def main():
         unnamed = Path(tmp) / "unnamed"
         unnamed.mkdir()
         shutil.copy(first_file(clean), unnamed / "handrig_batch_1760000000000.csv")
+        edit_meta(first_file(unnamed), lambda m: None)
         code, out = run_checker(unnamed)
         check("un-renamed file warns but passes", code == 0 and "session unknown" in out, out)
+
+        # the names and the meta session the dashboard writes: set name, and session 01 on three days
+        days = Path(tmp) / "days"
+        days.mkdir()
+        for i, p in enumerate(sorted(clean.glob("*.csv"))):
+            q = days / f"handrig_batch_STARTER_01_{1760000000000 + i}.csv"
+            shutil.copy(p, q)
+            n = p.name.split("_")[3]
+            edit_meta(q, lambda m: {**m, "session": {"set": "STARTER", "number": "01", "id": f"202611{n}-01"}})
+        code, out = run_checker(days, "--strict")
+        check("session 01 on three days counts as three sessions (meta.session.id)", code == 0, out)
+        check("a set name in the file name is not taken for a letter", "file name says" not in out, out)
+
+        remap = Path(tmp) / "remap"
+        remap.mkdir()
+        shutil.copy(first_file(clean), remap)
+        edit_meta(first_file(remap), lambda m: {**m, "handRemap": "hand_fwd_pY"})
+        code, out = run_checker(remap)
+        check("a hand remap the feature code does not know is reported", code == 1 and "handRemap" in out, out)
 
     print(f"\n{sum(results)}/{len(results)} checks passed")
     sys.exit(0 if all(results) else 1)
