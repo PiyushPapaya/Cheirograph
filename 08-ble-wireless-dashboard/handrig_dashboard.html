@@ -336,7 +336,7 @@
       <div class="veil" id="veil">
         <div class="box">
           <h2>Connect the glove</h2>
-          <p>Flash <b>09-firmware-hardening</b> (v5, ±2000 °/s gyro; v4 reads 4× too large here), watch the boot diagnostic on Serial at 115200 with the glove flat and still, then connect. Run <b>Calibrate (20&nbsp;s)</b> with the hand in the air, palm down, fingers straight and together, elbow on the table: hold still. That removes gyro bias so the fingers stop drifting.</p>
+          <p>Flash <b>11-firmware-watchdog</b> (v6; frames from v4 and v5 are refused because they do not say their gyro scale), watch the boot diagnostic on Serial at 115200 with the glove flat and still, then connect. Run <b>Calibrate (20&nbsp;s)</b> with the hand in the air, palm down, fingers straight and together, elbow on the table: hold still. That removes gyro bias so the fingers stop drifting.</p>
           <button class="primary" id="conn2">Connect over Bluetooth</button>
           <div class="warn" id="unsupported"></div>
         </div>
@@ -1433,7 +1433,7 @@ let guided=null,guidedTimer=null,touchTemplates=[],tplOn={},selfT=null,selfTimer
 // off. tplEpoch is the zeroEpoch they were learned under.
 let zeroEpoch=0,tplEpoch=0,tplFrom=null;
 let runRec=null;   // the black box of the last guided run (and the self-test after it)
-const DASH_VERSION="frame flags: gyro-scale and watchdog bits · 2026-11-23";
+const DASH_VERSION="batch: one calibration per row, session survives stop and reload · 2026-11-24";
 const elText=(id,t)=>{document.getElementById(id).textContent=t;};
 const relMs=now=>now-runRec.t0;
 // ---- errors: kept for the page and, if a run exists, in its log too
@@ -1908,8 +1908,8 @@ function parseFrame(f){
   // rotation either (substituting 0.02 here would integrate each one twice).
   let dt=(t-lastT)/1000;lastT=t;if(dt<0||dt>0.25)dt=0.02;
   lastMask=mask;
-  // Mask bit 6 = the firmware's gyro is +-2000 dps (v6). Without it the scale is unknown (v5 was
-  // +-500, 4x off), so fuse nothing. The frame still counted above, so RATE shows the link is alive.
+  // Mask bit 6 = the firmware's gyro is +-2000 dps (v6). Without it the scale is unknown (v4 sent
+  // +-500, 4x off; v5 sends +-2000 but does not say so), so fuse nothing. The frame still counted above, so RATE shows the link is alive.
   if(!(mask&0x40)){
     if(!scaleWarned){scaleWarned=true;showFwBanner("firmware v5 detected, flash v6");setStatus("firmware v5 detected, flash v6","bad");bbLog("firmware scale",{mask});}
     return;
@@ -2712,7 +2712,7 @@ let batchActive=false, batchState="idle", batchRows=[], batchRepCounts={};
 const BATCH_STORAGE_KEY="gestura_batchRows_v2";
 function persistBatchRows(){
   try{
-    localStorage.setItem(BATCH_STORAGE_KEY,JSON.stringify({rows:batchRows,repCounts:batchRepCounts}));
+    localStorage.setItem(BATCH_STORAGE_KEY,JSON.stringify({rows:batchRows,repCounts:batchRepCounts,session:sessionMeta(),zeros:ZEROS}));
   }catch(e){ /* quota / unavailable -- capture continues in-memory, just not backed up */ }
 }
 function restoreBatchRows(){
@@ -2723,6 +2723,13 @@ function restoreBatchRows(){
     if(data&&Array.isArray(data.rows)&&data.rows.length){
       batchRows=data.rows;
       batchRepCounts=data.repCounts||{};
+      if(data.session){   // without this the rows would be exported as set STARTER, session 01
+        batchSess={set:data.session.set,number:data.session.number};
+        sessionStartedAt=Date.parse(data.session.startedAt);
+        document.getElementById("batchSet").value=batchSess.set;
+        document.getElementById("batchSession").value=batchSess.number;
+        ZEROS.push(...data.zeros);
+      }
     }
   }catch(e){ /* corrupt/old-shape backup -- ignore, start fresh */ }
 }
@@ -2791,10 +2798,20 @@ function startBatchCapture(){
   // shortcut, console, future UI) that bypasses the DOM disabled state.
   if(!window.BatchGate.satisfied(!!(device&&device.gatt&&device.gatt.connected)))return;
   if(guided||selfT||calState==="run")return;
+  const now=fieldSession(), topup=document.getElementById("batchTopup").value;
+  // Rows are exported under the session they were captured in, so one export holds one session.
+  if(batchRows.length&&batchSess&&(batchSess.set!==now.set||batchSess.number!==now.number)){
+    setStatus(`export the ${batchRows.length} reps of ${batchSess.set} session ${batchSess.number} first, then start ${now.set} session ${now.number}`);
+    return;
+  }
+  batchSess=now;
   batchActive=true;batchState="calibrating";
-  sessionStartedAt=Date.now();
-  promptPlan=buildPromptPlan(batchClasses(document.getElementById("batchSet").value,document.getElementById("batchTopup").value));
-  promptIdx=0;
+  if(!batchRows.length)sessionStartedAt=Date.now();
+  // A clipped sensor can only be repaired by stop + start, so an unfinished plan goes on where it was.
+  const plan=[now.set,now.number,topup].join("|");
+  if(plan!==promptKey||!promptCurrent()){
+    promptPlan=buildPromptPlan(batchClasses(now.set,topup));promptIdx=0;promptKey=plan;
+  }
   const ae=document.activeElement;
   if(ae&&ae.id==="batchToggle")ae.blur();   // see the keydown handler: Space must not hit the button
   updateBatchUI();
@@ -2857,7 +2874,7 @@ function captureBatchSample(){
   // the sensor. Only a real zero can repair lost rotation, so say so instead of failing silently.
   const untrusted=active.filter(m=>!sensorTrusted(S[m.id]));
   if(untrusted.length){
-    setStatus(untrusted.map(m=>m.name.toUpperCase()).join(", ")+" clipped or dropped since the last full calibration: press Calibrate (hand in the air, palm down)");
+    setStatus(untrusted.map(m=>m.name.toUpperCase()).join(", ")+" clipped or dropped since the last full calibration: stop the batch and start it again (hand in the air, palm down)");
     flashBatch(false);return;
   }
   // and the hand IMU's mount angle has been checked against the fingers this session
@@ -2869,7 +2886,8 @@ function captureBatchSample(){
 
   const idx=(batchRepCounts[label]||0)+1;
   const pc=promptCurrent();
-  const sample={label,idx,t:Date.now(),posture:(batchPromptWanted()&&pc)?pc.posture:null};
+  const sample={label,idx,t:Date.now(),posture:(batchPromptWanted()&&pc)?pc.posture:null,
+    calUp:META.map(m=>S[m.id].calUp?S[m.id].calUp.map(r3):null)};
   META.forEach(m=>{
     const st=S[m.id],rh=st.rawHist;
     sample[m.name]={
@@ -2973,7 +2991,8 @@ function batchClasses(set,topup){
   return (BATCH_SETS[set]||BATCH_ALPHABET).slice();
 }
 function batchFileName(set,nn,ts){return "handrig_batch_"+set+"_"+pad2(clampSession(nn))+"_"+ts+".csv";}
-let promptPlan=[],promptIdx=0,sessionStartedAt=null;
+let promptPlan=[],promptIdx=0,promptKey=null,sessionStartedAt=null;
+let batchSess=null;   // {set, number} the rows in memory were captured under, null = read the fields
 function promptCurrent(){return promptIdx<promptPlan.length?promptPlan[promptIdx]:null;}
 function showPrompt(){
   const el=document.getElementById("batchPrompt");if(!el)return;
@@ -3031,8 +3050,11 @@ function updateBatchGrid(){
 // One JSON line that says how the file was made (schema 1, spec S02). The checker needs the
 // accel offsets: raw accel stays raw in the CSV, so the pinky's zero-g error travels with the file.
 // posture is one code per row (null when prompt mode was off). The text must never contain the hand-relative marker word, batch_io reads that as a flag.
+// A file can span several calibrations (stop + start after a clip). calUps lists the different
+// calUp sets, calRow says which one each row was captured under. calUp alone is the last one.
 function batchMeta(){
   const t=(v)=>v.map(r3);
+  const ups=[], calRow=batchRows.map(r=>{const k=JSON.stringify(r.calUp||null),i=ups.indexOf(k);return i<0?ups.push(k)-1:i;});
   return {schema:1,
     dashboard:{version:DASH_VERSION,scriptHash:scriptHash()},
     device:{name:deviceName||(device&&device.name)||null,flags:lastMask>>6},
@@ -3041,6 +3063,7 @@ function batchMeta(){
     bias:META.map(m=>t(S[m.id].bias)),
     noise:META.map(m=>t(S[m.id].noise)),
     calUp:META.map(m=>S[m.id].calUp?t(S[m.id].calUp):null),
+    calUps:ups.map(k=>JSON.parse(k)),calRow,
     mount:{tiltDeg:r3(mountTiltDeg),psiDeg:r3(handMount/DEG),checked:mountChecked},
     handRemap:REMAP_OF[0],
     curlMode:DISPLAY.curlMode,
@@ -3048,12 +3071,13 @@ function batchMeta(){
     zeros:ZEROS.slice(),
     posture:batchRows.map(r=>r.posture||null)};
 }
+function fieldSession(){return {set:document.getElementById("batchSet").value,number:pad2(clampSession(document.getElementById("batchSession").value))};}
 function sessionMeta(){
-  const nn=pad2(clampSession(document.getElementById("batchSession").value));
+  const {set,number:nn}=batchSess||fieldSession();
   const t0=sessionStartedAt||(batchRows.length?batchRows[0].t:Date.now());
   const d=new Date(t0);
   const ymd=d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate());
-  return {set:document.getElementById("batchSet").value,number:nn,id:ymd+"-"+nn,startedAt:d.toISOString()};
+  return {set,number:nn,id:ymd+"-"+nn,startedAt:d.toISOString()};
 }
 function exportBatchCSV(){
   if(!batchRows.length)return;
@@ -3072,12 +3096,13 @@ function exportBatchCSV(){
     META.forEach(m=>row.push(...s[m.name].relQuat.map(v=>v.toFixed(6))));
     lines.push(row.join(","));
   }
-  downloadCSV(lines.join("\n"),batchFileName(document.getElementById("batchSet").value,document.getElementById("batchSession").value,Date.now()));
+  const sess=sessionMeta();
+  downloadCSV(lines.join("\n"),batchFileName(sess.set,sess.number,Date.now()));
   // Safely on disk now. Clear memory AND storage: clearing only storage left batchRows
   // in memory, so the next capture re-persisted (and the next export re-exported) every
   // row that had already been exported. batchRepCounts is kept on purpose: it drives the
   // A-Z coverage grid and the next rep number, which should carry on across exports.
-  batchRows=[];
+  batchRows=[];batchSess=null;
   clearPersistedBatchRows();
   updateBatchUI();
 }

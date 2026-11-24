@@ -15,7 +15,7 @@ The header comment inside every exported CSV lists the exact columns.
 Three comment lines, then the column header, then one row per rep:
 
 1. Two plain comment lines that say what the raw and quaternion columns mean.
-2. `# meta {...}`: one line of JSON (schema 1) that says how the file was made. It holds the dashboard version and script hash, the device name, the accel zero-g `offsets` (6 x 3, in g), gyro `bias` and `noise` (6 x 3, in deg/s), `calUp` per sensor, the hand mount angle, hand axes, curl mode, link rate and lost frames since connect, and the times of every calibration and Zero press. `device.flags`, `session` and `posture` are `null` until the dashboard fills them.
+2. `# meta {...}`: one line of JSON (schema 1) that says how the file was made. It holds the dashboard version and script hash, the device name, the accel zero-g `offsets` (6 x 3, in g), gyro `bias` and `noise` (6 x 3, in deg/s), `calUp` per sensor (the last calibration), `calUps` and `calRow` (every calibration in the file, and which one each row was captured under), the hand mount angle, hand axes, curl mode, link rate and lost frames since connect, and the times of every calibration and Zero press. `device.flags` are the two firmware flag bits, `session` is set, number and id, `posture` is one code per row (`null` without prompt mode).
 3. The column header: `label,rep,t_ms`, 36 raw columns (6 sensors x ax..gz, sensor frame, offsets NOT removed), 24 quaternion columns.
 
 Why the offsets travel with the file: the pinky's accelerometer reads about 0.25 g off in X even when still, so its raw `|a|` is about 0.75 g. The CSV keeps raw values so they can be reprocessed. `check_dataset.py` subtracts the file's offsets before it tests for 1 g. A dead sensor still fails. Files from before this line have no meta: the checker uses the built-in offsets and warns.
@@ -28,19 +28,19 @@ Put exports in `ml/dataset/`. CSVs under `ml/` are gitignored until the dataset 
 
 ## File names
 
-The dashboard downloads `handrig_batch_<timestamp>.csv`. Rename it to:
+The dashboard names the download with the set (`STARTER`, `FIST`, ...) in place of the letter. A file from an older dashboard (`handrig_batch_<timestamp>.csv`) has to be renamed to:
 
 ```
 handrig_batch_<letter>_<session#>_<timestamp>.csv
 ```
 
 - `<letter>`: the label, uppercase, matching the dashboard (`A`, `B`, `SPACE`).
-- `<session#>`: `01`, `02`, `03`. Increase it per sitting, not per export.
+- `<session#>`: `01`, `02`, `03`. Increase it per sitting, not per export. The dashboard names the file itself and fixes set and session when the batch starts. It asks for an export before another session starts.
 - `<timestamp>`: keep the one from the download so names never collide.
 
 Example: `handrig_batch_A_02_1755000000000.csv` is letter A, second session.
 
-If one export holds several labels, name it after the main one and note the mix in DOCUMENTATION.md. `check_dataset.py` reads the session number from the file name.
+If one export holds several labels, name it after the main one and note the mix in DOCUMENTATION.md. `check_dataset.py` and training read the session from `meta.session.id` (date and number), and from the file name only if there is no meta line.
 
 ## Target
 

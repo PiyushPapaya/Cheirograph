@@ -47,6 +47,9 @@ function check(name, cond) {
   let batchRepCounts = {};
   globalThis.batchRows = batchRows;
   globalThis.batchRepCounts = batchRepCounts;
+  globalThis.ZEROS = [];
+  globalThis.sessionMeta = () => ({ set: "FIST", number: "02", startedAt: "2026-11-24T10:00:00.000Z" });
+  globalThis.document = { getElementById: () => ({}) };
   // eslint-disable-next-line no-eval
   (0, eval)(script.slice(start, end));
   // BATCH_STORAGE_KEY is a `const` inside the eval'd slice -- indirect eval's
