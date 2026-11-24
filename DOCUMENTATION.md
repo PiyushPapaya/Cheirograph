@@ -12,7 +12,7 @@ Roadmap: [GENERAL_PLAN.md](GENERAL_PLAN.md). Design choices: [DECISIONS.md](DECI
 
 ---
 
-## Where things stand (2026-11-23)
+## Where things stand (2026-11-24)
 
 | Area | State | Evidence |
 |---|---|---|
@@ -22,7 +22,7 @@ Roadmap: [GENERAL_PLAN.md](GENERAL_PLAN.md). Design choices: [DECISIONS.md](DECI
 | BLE stream + live 3D dashboard | Live on the glove since 2026-08-07. v4 ran at ~47 Hz. On v5, the 2026-11-07 black-box session measured 50 Hz: firmware spacing 20.0 ms median, dashboard mean 49.93 Hz (minimum 30.7 Hz, 11 gaps over 30 ms), 15609 frames, 0 lost, 0 bad | [08](08-ble-wireless-dashboard/), [10](10-touch-detection/) |
 | Hand-relative quaternion | In the dashboard (JS), not in firmware | [tools/](tools/) |
 | v5 firmware (runtime fault recovery) | **v5 plus the self-healing dashboard works on the glove (user-observed, 2026-10-31). Motion tests not re-run, no new numbers.** Dashboard also learns accel offsets live (synthetic test only). Flashed 2026-10-31. Motion tests found gyro clipping, a 17 Hz frame rate and a dashboard calibration bug. Fixes written and compiled (gyro ±2000 °/s, BLE link requests, closed-form calibration settle). Updated v5 flashed: serial shows 50 Hz connected and a 15 ms interval (the report printed MTU 527, the central's offer; the firmware asks for 247, which is the most the stack allows). The 2026-11-07 black-box session confirmed 50 Hz at the dashboard (15609 frames, 0 lost). Motion tests not re-run. Dashboard now has self-healing (stillness-based bias tracking, adaptive snap-back, auto re-zero on a flat hand, HEALTH readout): replay on the old captures cut end-of-test finger error to under 5 deg in most tests, not yet tried on the glove. Recovery paths still untested | [09](09-firmware-hardening/) |
-| v6 firmware (watchdog, frame flags) | Written and compiled 2026-11-23 (135456 bytes). Dashboard reads the new flags and shows "flash v6" on a v5 stream. **Not flashed, fault tests F1 to F7 not run (unverified)** | [11](11-firmware-watchdog/) |
+| v6 firmware (watchdog, frame flags) | Written 2026-11-23, three faults fixed on the desk 2026-11-24, compiles (135856 bytes). The pulled-out logic runs in `tools/verify_firmware_v6.mjs`. Dashboard reads the new flags and shows "flash v6" on a v5 stream. **Not flashed, fault tests F1 to F7 not run (unverified)** | [11](11-firmware-watchdog/) |
 | Thumb rig (dashboard) | Reworked twice on 2026-11-07 (see the correction in that entry). Now: anchor under the palm, tip sensor's rotation split over base and tip joint (`THUMB_BASE_FRAC` 0.5, a guess). Checked offline with `tools/verify_thumb_rig.mjs`. **Not yet tried on the glove (unverified).** The single measured flex axis was dropped | [tools/](tools/) |
 | Thumb tracking | **Dashboard changes made 2026-11-07 (anchor under the palm, rotation split over two joints, readout is total rotation). Not tried on the glove, no clean 50 Hz thumb CSV yet.** Verified only with injected rotations and `tools/verify_thumb_rig.mjs`. The thumb sensor is on the tip segment per the user (not visible in the July photo). | [tools/](tools/), [motion tests](09-firmware-hardening/motion-tests/README.md) |
 | Thumb curl | Works on the glove (user-observed, 2026-11-07, no CSV). The split rotation fix is confirmed visually only | [tools/](tools/) |
@@ -50,6 +50,21 @@ Pinky accel "25–28 % low" (2026-08-07): explained on 2026-10-31. It is a zero-
 ---
 
 ## Entries
+
+### 2026-11-24 | Desk review of v6, the batch session and the classifier
+
+**Plan:** no glove. Look for faults in the newest code (v6, batch capture, classifier) and prove each one with a failing test before fixing it.
+**Achieved:**
+- v6, SoftDevice: `touch()` wrote `NRF_POWER->GPREGRET2` directly, 7 times per frame. After `Bluefruit.begin()` that register belongs to the SoftDevice, and `nrf_sdm.h` lists such a write as a fault (`NRF_FAULT_ID_APP_MEMACC`). So v6 would probably have reset on its first frame. Writes now go through `sd_power_gpregret_clr/set` once the SoftDevice runs. Not seen on the glove, read from the headers (unverified).
+- v6, boot guard: the mux keeps its channel when only the MCU resets, because RST is wired to 3V3. With a shorted channel the next boot would hang in `tcaDisable()`, where no finger gets the blame, and reset forever. The boot now reads the SCL level first. If it is held low, the fingers are not touched and the hand streams alone. The late-init retry brings the fingers back once SCL is free.
+- v6, late init: the 5 s retry always took the first absent sensor, so a dead thumb blocked a pinky that was plugged back in. It now goes round all absent sensors.
+- v6 compiles: 135856 bytes flash, 14700 bytes RAM. New `tools/verify_firmware_v6.mjs` runs `sendFrame()`, `touch()` and `serviceRecovery()` from the sketch against a small chip model: 24 checks, 8 of them failed before the fixes. It also round-trips the mask through the dashboard's own parser and feeds it 20-byte packets, cut frames, flipped bits and false sync bytes. The parser had no fault there.
+- Docs: four of the five finger modules are clones, the pinky is genuine (2026-07-19 entry, "four bad fingers"). README and GENERAL_PLAN said all five.
+**Problems:**
+- The dashboard refuses v5 frames since 2026-11-23, and v5 is what is on the glove. So the first glove session has to start with flashing v6 (or use an older dashboard). The session checklist still said "v5 or newer", and the connect panel said to flash v5. Both fixed.
+- F7 cannot end with five sensors as it was written. With the jumper on, the mux holds the bad channel and all fingers are gone. The new expectation is in the 11 README. Isolating one channel needs the mux RST on a free pin (open decision).
+- Nothing here ran on hardware or in a browser.
+**Next:** F1 on v6 with serial logging, then glove session 1.
 
 ### 2026-11-23 | Desk work for M3 to M6: firmware v6, letter grid, feature sets, classifier
 

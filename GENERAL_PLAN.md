@@ -32,7 +32,7 @@ Real signing also uses where the hand is, how it moves, both hands and the face.
 | Part | Qty | Role |
 |---|---|---|
 | Seeed XIAO nRF52840 Sense | 1 | MCU, Bluetooth, onboard LSM6DS3 IMU as the hand reference |
-| MPU-6050 (GY-521), in practice MPU-6500/9250 clones | 5 | One per finger, all at I²C `0x68`, behind the mux |
+| MPU-6050 (GY-521), four of them in practice MPU-6500/9250 clones (the pinky is genuine) | 5 | One per finger, all at I²C `0x68`, behind the mux |
 | PCA9548A I²C mux | 1 | Address `0x70`, picks one finger sensor at a time |
 | Half-finger glove, left hand | 1 | Everything mounts on it |
 | Mini breadboard, jumpers, Leukoplast tape | | Wiring hub and strain relief |
@@ -144,8 +144,8 @@ Collect more data for letter pairs the model confuses, write the final devlog, r
 1. Clean slate: the dashboard work is committed and the status lines match the evidence (done 2026-11-20). Add a CI workflow that runs the offline checks.
 2. Fix Batch Capture before recording anything: the between-rep recal is bias-only (DECISIONS 2026-11-16) and must not move the zero pose, auto re-zero must be off while a batch runs, and the export needs a header with dashboard version, accel offsets and bias.
 3. Make `check_dataset.py` subtract the accel offsets from that header. Today it would reject the pinky.
-4. One glove session to close the open loops: motion tests T0 to T6 with Record on before Calibrate, the 5-minute still run and the bias on/off pair for Phase 5, the curl sign, and the flat-repeat test for the hand IMU mount. Add the posture test from `docs/log/specs/S03-calibration-posture-test.md`: `tools/analyze_posture.py` and `09-firmware-hardening/motion-tests/session-checklist.md` are ready.
-5. v5 fault tests from [`09-firmware-hardening/README.md`](09-firmware-hardening/README.md), including the SDA-to-GND short. Then add the watchdog.
+4. Flash v6 ([`11-firmware-watchdog`](11-firmware-watchdog/), export the v5 binary first) and run F1b and F1. The dashboard refuses v5 frames since 2026-11-23, so nothing below works on v5. Then one glove session to close the open loops: motion tests T0 to T6 with Record on before Calibrate, the 5-minute still run and the bias on/off pair for Phase 5, the curl sign, and the flat-repeat test for the hand IMU mount. Add the posture test from `docs/log/specs/S03-calibration-posture-test.md`: `tools/analyze_posture.py` and `09-firmware-hardening/motion-tests/session-checklist.md` are ready.
+5. The v6 fault tests F2 to F7 from [`11-firmware-watchdog/README.md`](11-firmware-watchdog/README.md). F2 is the SDA short from the v5 list.
 6. The one-session touch test in [`10-touch-detection`](10-touch-detection/). Pick the pose-class detector or stop. Do not spend more than one session.
 7. Record a 20 to 30 s clip of the glove driving the 3D hand for the README.
 8. First real Phase 8 session with the 9-letter starter set. Run `check_dataset.py` on the export before anything else.

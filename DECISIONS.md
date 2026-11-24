@@ -18,6 +18,9 @@ For what happened session by session, see [DOCUMENTATION.md](DOCUMENTATION.md). 
 | open | [Can UART and HID run at once](#open-can-uart-and-hid-run-at-once) | BLE |
 | open | [Watchdog against the bootloader](#open-watchdog-against-the-bootloader) | Firmware |
 | open | [Pinky part faulty?](#open-pinky-part-faulty) | Hardware |
+| open | [Mux RST on a GPIO](#open-mux-rst-on-a-gpio) | Hardware |
+| 2026-11-24 | [Held SCL at boot: hand only, no reset loop](#2026-11-24--held-scl-at-boot-hand-only-no-reset-loop) | Firmware |
+| 2026-11-24 | [One calibration per batch row](#2026-11-24--one-calibration-per-batch-row) | Data |
 | 2026-11-23 | [v5 frames: banner and drop, no guessed scale](#2026-11-23--v5-frames-banner-and-drop-no-guessed-scale) | BLE |
 | 2026-11-23 | [Synthetic batches are tagged as model frame](#2026-11-23--synthetic-batches-are-tagged-as-model-frame) | Data |
 | 2026-11-20 | [Bias tracking anchored to the still-start gravity](#2026-11-20--bias-tracking-anchored-to-the-still-start-gravity) | Fusion |
@@ -203,6 +206,14 @@ For what happened session by session, see [DOCUMENTATION.md](DOCUMENTATION.md). 
 
 **Why it's open:** Three things to measure on the glove: whether the bootloader can live with a running watchdog after a power cycle, whether a pin reset stops it, and whether any boot step takes more than 1.5 s between feeds. Also whether the reset-loop guard works. Unverified until then.
 
+### Open: Mux RST on a GPIO
+
+**Options:** (a) Leave RST on 3V3. A shorted channel takes all five fingers until the wire is fixed. (b) Wire RST to a free XIAO pin and pulse it low at boot, so the mux drops the bad channel and the other four fingers work.
+
+**Leaning:** None.
+
+**Why it's open:** (b) is one wire and about five lines, but it means soldering on a glove that works. F7 shows whether it is worth it.
+
 ### Open: Pinky part faulty?
 
 **Options:** (a) Keep the part and correct the offset in software. (b) Replace it with a spare.
@@ -214,6 +225,26 @@ For what happened session by session, see [DOCUMENTATION.md](DOCUMENTATION.md). 
 ---
 
 ## Decisions
+
+### 2026-11-24 | Held SCL at boot: hand only, no reset loop
+
+**Options:** (a) Keep the boot guard as it was. (b) Read the SCL level before the first finger-bus transaction and leave the fingers absent if it is low. (c) Wire the mux RST to a pin.
+
+**Choice:** (b). (c) stays open because it needs soldering.
+
+**Why:** the guard blames a finger, but the PCA9548A keeps its channel across an MCU reset. The second boot hangs in `tcaDisable()` with no finger to blame, so (a) loops forever on exactly the fault it was made for. Reading a pin cannot hang.
+
+**Cost:** all five fingers are gone while the short lasts, not only the bad one. A slave that holds SCL for over 1 ms at boot is taken for a short, and the retry gets it 5 s later. The worst case in the 2026-11-16 entry (5 resets, then streaming) does not hold for this fault. Unverified until F3 and F7.
+
+### 2026-11-24 | One calibration per batch row
+
+**Options:** (a) One `calUp` per file, the last one. (b) Force an export before every calibration. (c) Each row names its calibration: `calUps` (the list) and `calRow` (an index per row) in the meta line.
+
+**Choice:** (c). `calUp` stays for old readers, the schema number does not change.
+
+**Why:** a clip during a batch forces stop and start, which calibrates again. With (a) G18z used the wrong zero for every row before that. (b) would split one session into many files.
+
+**Cost:** `train_baseline.py` has two ways to read the calibration. A file with a broken line falls back to `calUp`, because the row index no longer lines up.
 
 ### 2026-11-23 | v5 frames: banner and drop, no guessed scale
 

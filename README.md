@@ -180,7 +180,7 @@ No classifier yet. The glove streams and shows the hand. The labelled dataset is
 
 ## The bugs that taught me the most
 
-**1. The sensors weren't what the label said.** The "MPU-6050" modules are clones. `WHO_AM_I` returns `0x72`, not `0x68`. They answer on the bus, so every wiring check passes. But the library never sends the wake-up write this chip family needs, so four of five fingers booted half-asleep. They sent plausible values (about 1 g) that were frozen or ramped by an exact step every frame. I found it by reading the raw CSV numerically instead of tuning the filter. Fix: a small register-level driver that reads every config value back after writing it. → [Stage 08](08-ble-wireless-dashboard/), [decision](DECISIONS.md#2026-07-19--raw-register-driver-for-the-clone-finger-imus)
+**1. The sensors weren't what the label said.** Four of the five "MPU-6050" modules are clones. `WHO_AM_I` returns `0x72`, not `0x68`. They answer on the bus, so every wiring check passes. But the library never sends the wake-up write this chip family needs, so those four fingers booted half-asleep (the pinky is genuine). They sent plausible values (about 1 g) that were frozen or ramped by an exact step every frame. I found it by reading the raw CSV numerically instead of tuning the filter. Fix: a small register-level driver that reads every config value back after writing it. → [Stage 08](08-ble-wireless-dashboard/), [decision](DECISIONS.md#2026-07-19--raw-register-driver-for-the-clone-finger-imus)
 
 **2. A Bluetooth problem that looked like a sensor problem.** The dashboard connected and sat at 0 Hz. I timed each part of the loop. Sensor reads stayed flat at 5.9 ms, but the BLE write blocked for over 100 ms. The default link config was far below what the chip can do. Widening it got ~47 Hz with no dropped data. → [decision](DECISIONS.md#2026-08-07--widen-the-ble-link-instead-of-shrinking-the-data)
 
@@ -249,7 +249,7 @@ Next, in order: re-run the motion tests with the dashboard CSV so the table abov
 | Part | Role |
 |---|---|
 | Seeed XIAO nRF52840 Sense | MCU, Bluetooth, onboard IMU as the hand reference |
-| 5× MPU-6050 modules (MPU-6500/9250 clones) | One per finger |
+| 5× MPU-6050 modules (four are MPU-6500/9250 clones) | One per finger |
 | PCA9548A | I²C mux, fixes the address collision |
 | Half-finger glove, left hand | Everything mounts on it |
 

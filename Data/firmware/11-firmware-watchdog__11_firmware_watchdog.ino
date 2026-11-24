@@ -171,6 +171,11 @@
  *   9. Hand IMU at 104 Hz ODR, accel bandwidth 50 Hz (effect unverified).
  *  10. Boot print of the pinky's accel offset registers when who=0x68.
  *  11. "# t=<ms> after <step>" after each boot step.
+ *   Desk review 2026-11-24, also not flashed:
+ *  12. GPREGRET2 is written through the SoftDevice once it runs (retWrite()).
+ *  13. SCL level checked before the finger bus is used (sclLow()), so a shorted
+ *      channel ends in "hand only" and not in a reset loop.
+ *  14. The absent-sensor retry goes round all absent sensors, not only the first.
  */
 
 #include <bluefruit.h>
@@ -237,6 +242,7 @@ uint32_t lastBusRecoverMs = 0;
 uint16_t txFail = 0;                       // frames bleuart.write() did not fully send
 volatile uint16_t mtuNegotiated = 0;       // (15) set by the BLE task, printed by loop()
 uint32_t lastAbsentTryMs = 0;              // v6: late-init retry timer
+uint8_t  nextAbsent = 0;                   // v6: sid the next late-init retry starts looking at
 uint16_t skipped = 0;                      // v6: 20 ms ticks lost to a stall
 static bool bootedByDog = false;           // v6: this boot followed a watchdog reset
 
@@ -271,8 +277,19 @@ static inline void wdtFeed(){ NRF_WDT->RR[0] = WDT_RR_RR_Reload; }
 //   bits 3..7 : skip mask for finger sid 1..5 (bit 3 = sid 1 ... bit 7 = sid 5)
 // Before every bus access to a sensor we write its code; afterwards 0. If the
 // chip resets while the code is non-zero, that sensor hung the bus.
+//
+// Once Bluefruit.begin() has started the SoftDevice (Nordic's BLE stack), NRF_POWER
+// belongs to it. A direct write from here is a "peripheral register violation" for it
+// (NRF_FAULT_ID_APP_MEMACC in nrf_sdm.h), and sendFrame() writes 7 times per frame. So
+// after begin() the write goes through its API: id 1 is GPREGRET2, clr and set only change
+// the bits in the mask. Reading the register directly is fine.
+static bool sdOn = false;                     // set right after Bluefruit.begin()
+static void retWrite(uint8_t v){
+  if(sdOn){ sd_power_gpregret_clr(1, ~v & 0xFF); sd_power_gpregret_set(1, v); }
+  else NRF_POWER->GPREGRET2 = v;
+}
 static inline void touch(uint8_t code){
-  NRF_POWER->GPREGRET2 = (NRF_POWER->GPREGRET2 & 0xF8) | (code & 0x07);
+  retWrite((NRF_POWER->GPREGRET2 & 0xF8) | (code & 0x07));
 }
 static inline void untouch(){ touch(0); }
 static inline bool skipBit(uint8_t sid){      // sid 1..5 only
@@ -319,6 +336,23 @@ bool rBurst(uint8_t reg, uint8_t* buf, uint8_t n){
   if(Wire.endTransmission(false) != 0) return false;
   if(Wire.requestFrom((int)MPU_ADDR, (int)n) != n) return false;
   for(uint8_t i = 0; i < n; i++) buf[i] = Wire.read();
+  return true;
+}
+
+// True if something holds the finger bus clock low. Any Wire call would then hang until the
+// watchdog bites. Sampled 5 times over 1 ms: a slave may stretch the clock for a moment, but
+// nobody is talking when this is called, so low all the time means a short or a wedged chip.
+// The pad's input buffer is on while Wire runs (Wire.begin() connects it), so digitalRead works.
+bool sclLow(){
+#if defined(PIN_WIRE_SCL)
+  const uint8_t scl = PIN_WIRE_SCL;
+#else
+  const uint8_t scl = SCL;
+#endif
+  for(uint8_t i = 0; i < 5; i++){
+    if(digitalRead(scl) == HIGH) return false;
+    delayMicroseconds(200);
+  }
   return true;
 }
 
@@ -571,8 +605,12 @@ void serviceRecovery(){
   // guard blamed them for a watchdog reset) are left alone until a power cycle.
   if(now - lastAbsentTryMs >= ABSENT_RETRY_MS){
     lastAbsentTryMs = now;
-    for(uint8_t sid = 0; sid < NUM_SENSORS; sid++){
+    for(uint8_t k = 0; k < NUM_SENSORS; k++){
+      uint8_t sid = (nextAbsent + k) % NUM_SENSORS;   // start after the last one tried, or a
+                                                      // dead low sid would block the others
       if(present[sid] || skipBit(sid)) continue;
+      if(sid > 0 && sclLow()) continue;               // bus held: a try would hang, see setup()
+      nextAbsent = (sid + 1) % NUM_SENSORS;
       touch(sid == 0 ? 6 : sid);
       bool ok = (sid == 0) ? initHand(true) : initFinger(sid, CH[sid - 1]);
       untouch();
@@ -894,8 +932,16 @@ void setup(){
 
   // hand (onboard, on its own bus Wire1, not behind the mux). tcaDisable() is
   // for the finger bus: it starts the fingers' init with every channel off.
+  //
+  // The mux keeps its selected channel when only the MCU resets (its RST pin is tied to 3V3).
+  // If that channel's SCL is shorted, the bus is already dead here and tcaDisable() would hang,
+  // with no finger to blame: reset, hang, reset. So look at the wire first. If it is held, no
+  // finger is touched, the hand still streams, and the late-init retry brings the fingers
+  // back once SCL is free.
+  bool busHeld = sclLow();
+  if(busHeld) Serial.println("# SCL held low: finger bus not used (short, or the mux still on a bad channel)");
   touch(7);
-  tcaDisable();
+  if(!busHeld) tcaDisable();
   untouch();
   mcuIMU.settings.gyroRange = 2000;   // match the fingers' +/-2000 dps
   mcuIMU.settings.accelRange = 4;
@@ -910,7 +956,7 @@ void setup(){
   // fingers. A sid the guard blamed for the last watchdog reset stays absent.
   for(uint8_t i = 0; i < NUM_FING; i++){
     uint8_t sid = i + 1;
-    if(skipBit(sid)){ present[sid] = false; }
+    if(busHeld || skipBit(sid)){ present[sid] = false; }
     else { touch(sid); present[sid] = initFinger(sid, CH[i]); untouch(); }
     char nm[16]; snprintf(nm, sizeof(nm), "init sid %u", sid);
     bootStep(nm);
@@ -922,6 +968,7 @@ void setup(){
     if(present[sid]){ bootCheck(sid); okCount++; }
     else { Serial.print("#   sid "); Serial.print(sid);
            Serial.println(skipBit(sid) ? "  -> SKIPPED (watchdog guard)"
+                        : busHeld && sid > 0 ? "  -> NOT TRIED (SCL held low)"
                                        : "  -> NOT FOUND (no ACK / init or readback failed)"); }
     char nm[16]; snprintf(nm, sizeof(nm), "check sid %u", sid);
     bootStep(nm);
@@ -937,7 +984,7 @@ void setup(){
   // must be called BEFORE begin(): widens the MTU and the notification queue
   // so bleuart.write() has somewhere to put data instead of blocking on it.
   Bluefruit.configPrphBandwidth(BANDWIDTH_MAX);
-  Bluefruit.begin(); Bluefruit.setTxPower(4); Bluefruit.setName(DEV_NAME);
+  Bluefruit.begin(); sdOn = true; Bluefruit.setTxPower(4); Bluefruit.setName(DEV_NAME);
   bootStep("Bluefruit.begin");
   // (12,24) = 15-30 ms. Our ~4 KB/s need doesn't require the spec-floor 7.5 ms
   // interval this used to request — that aggressiveness bought nothing and
