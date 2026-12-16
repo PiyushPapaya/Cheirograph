@@ -141,15 +141,15 @@ Collect more data for letter pairs the model confuses, write the final devlog, r
 
 ## Next steps, in order
 
-Steps 1 to 3 of the 2026-11-20 list are done: CI runs the offline checks, Batch Capture keeps the zero pose and writes a meta header, and `check_dataset.py` subtracts the offsets from it.
+Since 2026-12-16 the focus is data and the classifier. Touch detection and guided calibration are parked (DECISIONS 2026-12-16). v6 is flashed and F1 passed.
 
-1. **Session 01, one sitting, follow [ml/session-01-guide.md](ml/session-01-guide.md):** F1b on v5, flash v6, F1 boot check, short motion check (T0, T1, T2, T5), curl sign, then `STARTER` session 01 with the serial log as the F6 soak. Run `check_dataset.py` on the export before anything else.
-2. Fault tests F2, F3 and F5 after the data is saved. F4, F4b and F7 in a later session ([`11-firmware-watchdog/README.md`](11-firmware-watchdog/README.md)).
-3. Two more `STARTER` sessions, re-donning between them (one may be the same day, 1 h apart). Run `train_baseline.py` and compare the feature sets, leave-one-session-out only.
-4. The touch test (S05 section 7), one session at most. It decides SPACE and BKSP before the `CMD` set. Pick the pose-class detector or stop.
-5. The next letter groups in S05 order: `CMD`, `FIST`, `VUR`, `ROUND`, `ATT`. Top up confused pairs.
-6. Record a 20 to 30 s clip of the glove driving the 3D hand for the README (planned inside session 01).
-7. Port fusion and features to C++ in a new stage folder and check it against the dashboard on recorded frames.
+1. **`STARTER` session 01:** Calibrate, Noise Check until GO, Batch Capture (`STARTER`, session 1, prompt on), 100 reps, export. Then `check_dataset.py`.
+2. **`STARTER` session 02:** glove off and back on, at least 1 h later. Then `train_baseline.py` (leave-one-session-out) and `train_classifier.py`. First real accuracy and confusion table.
+3. Check the ring lead (21 firmware re-inits of the ring IMU on 2026-12-16). Photo first.
+4. `STARTER` session 03, then the next groups in S05 order: `ROUND`, `ATT`, `FIST`, `VUR`. Top up confused pairs.
+5. SPACE and BKSP as non-touch poses (proposed, see DECISIONS 2026-12-16).
+6. Port fusion and features to C++ in a new stage folder, then the model on the device, then BLE HID.
+7. Later, not blocking: T2 re-run, fault tests F2 to F7, README clip, touch detection.
 
 ---
 

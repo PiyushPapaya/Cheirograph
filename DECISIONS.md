@@ -8,6 +8,7 @@ For what happened session by session, see [DOCUMENTATION.md](DOCUMENTATION.md). 
 
 | Date | Decision | Area |
 |---|---|---|
+| 2026-12-16 | [Park touch detection, gestures by which fingers are up](#2026-12-16--park-touch-detection-gestures-by-which-fingers-are-up) | Data |
 | open | [Thumb-aware ML features](#open-thumb-aware-ml-features) | Data |
 | open | [Guided functional calibration](#open-guided-functional-calibration) | Calibration |
 | open | [Real contact sensing vs inferred touch](#open-real-contact-sensing-vs-inferred-touch) | Hardware |
@@ -226,6 +227,14 @@ For what happened session by session, see [DOCUMENTATION.md](DOCUMENTATION.md). 
 ---
 
 ## Decisions
+
+### 2026-12-16 | Park touch detection, gestures by which fingers are up
+
+**Options:** (1) Keep working on touch detection and guided calibration until ring and straight touches show up reliably. (2) Park it. Choose gestures by what one IMU per finger measures well, and let the classifier learn from raw data.
+
+**Choice:** 2. Guided calibration and Self-test are not part of data collection. A session is Calibrate, Noise Check, Batch Capture. Letters are collected in S05 order, easiest first. SPACE and BKSP become non-touch poses (S05 kill rule K1): SPACE = flat hand, palm down, BKSP = fist with the thumb up. Proposed, not yet confirmed by me.
+
+**Why:** Each finger IMU sits on the middle phalanx, so it measures the sum of the MCP and PIP bend. A ring and a straight thumb-index touch put the same total bend on the index, only split differently between the joints. Measured live on 2026-12-16 (one hold each, screenshots): index curl 59 % vs 62 % (53 vs 56 deg), thumb 31 % vs 26 %, middle 28 % vs 24 %. The only differences are about 10 to 15 deg in roll and yaw, and yaw drifts. Touch vs a 1 cm near miss is not separable either (2026-12-16 touch matcher entry). Five months went into calibration and touch work. The classifier is the deliverable, and it needs no touch display. Cost: the 3D hand won't draw touches reliably, and letters that differ only by contact or by how a bend is split (O vs C, parts of the FIST group) will be confused. That gets measured on real data, not guessed.
 
 ### 2026-12-16 | Touch matcher: nearest class in the pair's digits, near misses count
 
