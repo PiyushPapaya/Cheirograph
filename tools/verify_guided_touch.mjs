@@ -13,12 +13,12 @@ const html = readFileSync(join(here, "handrig_dashboard.html"), "utf8");
 const kin = html.match(/\/\/ ===== hand kinematics =====[\s\S]*?\/\/ ===== end hand kinematics =====/);
 const sec = html.match(/\/\/ ===== touch detection =====[\s\S]*?\/\/ ===== end touch detection =====/);
 if (!kin || !sec) { console.error("FAIL: kinematics or touch section not found"); process.exit(1); }
-const names = "GUIDED_STAGES,makeTemplate,finishTemplates,templateTouch,digitDist,stageDigits,coachLines,replayCheck,flatCheckDeg,FLAT_DIRS,TOUCH_TPL_MIN";
+const names = "GUIDED_STAGES,makeTemplate,finishTemplates,templateTouch,digitDist,stageDigits,coachLines,replayCheck,flatCheckDeg,FLAT_DIRS,TOUCH_CAP";
 const stubs = "const FINGER_ANCHORS={THUMB:{x:1,z:0,len:1}};const THUMB_BASE_FRAC=0.5;";
 let L;
 try { L = new Function(stubs + kin[0] + "\n" + sec[0] + `\nreturn {${names}};`)(); }
 catch (e) { console.error("FAIL: guided functions missing: " + e.message); process.exit(1); }
-const { GUIDED_STAGES, makeTemplate, finishTemplates, templateTouch, digitDist, stageDigits, coachLines, replayCheck, flatCheckDeg, FLAT_DIRS, TOUCH_TPL_MIN } = L;
+const { GUIDED_STAGES, makeTemplate, finishTemplates, templateTouch, digitDist, stageDigits, coachLines, replayCheck, flatCheckDeg, FLAT_DIRS, TOUCH_CAP } = L;
 
 let failed = 0;
 const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL ") + msg); if (!ok) failed++; };
@@ -55,59 +55,58 @@ check(stageDigits({}).join() === "0,1,2,3,4", "a whole-hand stage compares every
 const ringTI = [60, 70, 0, 0, 0], ringTR = [70, 0, 0, 80, 0];
 const T = ready([tpl(["TI"], "ring", pose(ringTI, 30)), tpl(["TR"], "ring", pose(ringTR, 45))]);
 check(digitDist(T[0].digits, T[0].mean, pose(ringTI, 30)) < 0.02, "template mean sits on the held pose");
-check(T[0].radius >= TOUCH_TPL_MIN, `steady hold keeps the minimum radius (${T[0].radius.toFixed(2)})`);
+check(T[0].radius > 0.2 && T[0].radius <= TOUCH_CAP, `a distinct pose has a wide margin (${T[0].radius.toFixed(2)}, cap ${TOUCH_CAP})`);
+check(T.some(t => t.role === "none" && t.label === "FLAT"), "the flat hand is always a NONE reference");
 const on = templateTouch({}, T, pose(ringTI, 30));
 check(on.TI && !on.TR, "the held pose reads thumb and index only");
 check(!templateTouch({}, T, FLAT_DIRS).TI, "flat hand reads no touch");
 check(!templateTouch({}, T, pose([0, 0, 0, 0, 0], -30)).TI, "thumb out sideways reads no touch");
 check(!templateTouch({}, T, pose([60, 0, 0, 0, 0], 30)).TI, "index straight, thumb in place: no touch");
 
-// Hysteresis
-const edge = pose(ringTI, 30).map((v, i) => v + (i === 0 ? T[0].radius*1.1 : 0));
-check(!templateTouch({}, T, edge).TI, "just outside the radius: stays off");
-check(templateTouch({ TI: true }, T, edge).TI, "just outside the radius: stays on when already on");
+// Hysteresis: the cap is wider while a touch is already on
+const edge = pose(ringTI, 30).map((v, i) => v + (i === 0 ? TOUCH_CAP*1.1 : 0));
+check(!templateTouch({}, T, edge).TI, "just outside the cap: stays off");
+check(templateTouch({ TI: true }, T, edge).TI, "just outside the cap: stays on when already on");
 
-// Moving between touches, and two at once
+// Moving between touches. Two-pair templates (the removed rock stage) are not detected.
 const S2 = ready([tpl(["TI"], "straight", pose([25, 20, 0, 0, 0])), tpl(["TM"], "straight", pose([30, 0, 25, 0, 0]))]);
 const moved = templateTouch({ TI: true }, S2, pose([30, 0, 25, 0, 0]));
 check(moved.TM && !moved.TI, "moving from index to middle drops the index");
 const rock = ready([tpl(["TM", "TR"], "rock", pose([67, 0, 75, 80, 0]))]);
-const rk = templateTouch({}, rock, pose([67, 0, 75, 80, 0]));
-check(rk.TM && rk.TR, "the rock template turns both pairs on");
-check(!templateTouch({}, rock, pose([67, 0, 75, 0, 0])).TM, "rock needs every finger in it: ring straight reads no rock");
+check(!Object.keys(templateTouch({}, rock, pose([67, 0, 75, 80, 0]))).length, "a two-pair template is ignored");
 
-// Negatives limit the radius: this is what the near-miss stage buys.
+// L7: a near miss counts as a touch. It is a template of its pair, not a limit.
 const touchP = pose(ringTI, 30), nearP = pose([48, 70, 0, 0, 0], 30);
-const nm = ready([tpl(["TI"], "ring", touchP)], [{ label: "NEARTI", mean: nearP }]);
-check(nm[0].radius < TOUCH_TPL_MIN, `a near miss shrinks the radius (${nm[0].radius.toFixed(2)})`);
-check(nm[0].limitedBy === "NEARTI", "and the template says what limited it");
-check(templateTouch({}, nm, touchP).TI, "the real touch still reads");
-check(!templateTouch({}, nm, nearP).TI, "the near miss reads no touch");
-const noNeg = ready([tpl(["TI"], "ring", touchP)]);
-check(templateTouch({}, noNeg, nearP).TI, "without the near-miss stage that same pose was a false touch");
+const nm = ready([tpl(["TI"], "ring", touchP)], [{ label: "NEARTI", mean: nearP, pairs: ["TI"] }]);
+check(nm.some(t => t.role === "near" && t.pairs[0] === "TI"), "the near-miss hold becomes a TI template");
+check(templateTouch({}, nm, touchP).TI, "the real touch reads");
+check(templateTouch({}, nm, nearP).TI, "the near miss reads as the touch (L7)");
+check(nm[0].limitedBy !== "NEARTI", "and it no longer limits the touch template");
 
-// A 1 cm gap is the same size in any pose, so a pair's tightest radius applies to all its poses.
-const both2 = ready([tpl(["TI"], "ring", touchP), tpl(["TI"], "straight", pose([25, 20, 0, 0, 0]))], [{ label: "NEARTI", mean: nearP }]);
-check(Math.abs(both2[1].radius - both2[0].radius) < 1e-9, `straight inherits the near-miss radius (${both2[1].radius.toFixed(2)})`);
-check(!templateTouch({}, both2, pose([34, 28, 0, 0, 0])).TI, "a pose near the straight touch but not on it reads no touch");
+// Nearest class wins: a pose between two pairs reads the nearer one, never both.
+const two = ready([tpl(["TI"], "ring", pose([60, 70, 0, 0, 0], 30)), tpl(["TM"], "ring", pose([60, 0, 70, 0, 0], 30))]);
+const mid = templateTouch({}, two, pose([60, 60, 10, 0, 0], 30));
+check(mid.TI && !mid.TM, "a pose nearer the index ring reads index only");
 
 const fist = pose([60, 110, 110, 110, 110], 30);
 const nf = ready([tpl(["TI"], "ring", pose([60, 100, 0, 0, 0], 30))], [{ label: "FIST", mean: fist }]);
 check(!templateTouch({}, nf, fist).TI, "a fist reads no touch");
 
 const nearFlat = ready([tpl(["TI"], "straight", pose([5, 4, 0, 0, 0], 3))]);
-check(!templateTouch({}, nearFlat, FLAT_DIRS).TI, `straight touch close to flat: radius shrinks (${nearFlat[0].radius.toFixed(2)})`);
-check(nearFlat[0].weak === true, "and is flagged weak");
+check(!templateTouch({}, nearFlat, FLAT_DIRS).TI, `straight touch close to flat: the flat hand still reads none (margin ${nearFlat[0].radius.toFixed(2)})`);
+check(nearFlat[0].weak === true && nearFlat[0].limitedBy === "FLAT", "and the template is flagged weak, limited by FLAT");
 
 // Session offsets cancel.
-const off = 15, sess = ready([tpl(["TI"], "ring", pose(ringTI, 30, off))]);
-check(templateTouch({}, sess, pose(ringTI, 30, off)).TI, "session offset of 15 deg: still detected");
+const off = 30, sess = ready([tpl(["TI"], "ring", pose(ringTI, 30, off))]);
+check(templateTouch({}, sess, pose(ringTI, 30, off)).TI, "session offset of 30 deg: still detected");
 check(!templateTouch({}, T, pose(ringTI, 30, off)).TI, "the same offset defeats a template from another session");
+check(templateTouch({}, T, pose(ringTI, 30, 12)).TI, "a 12 deg offset (the drift seen on the glove) is still read");
 
 // Replay: run the recorded holds back through the detector.
 const rp = (name, kind, pairs, p) => ({ name, kind, pairs, rows: hold(p, 0.01, 20) });
-const good = replayCheck([rp("TI ring", "touch", ["TI"], pose(ringTI, 30)), rp("FIST", "neg", undefined, pose([20, 110, 110, 110, 110]))], T);
-check(good.ok === 2 && good.bad.length === 0, "replay: correct holds pass");
+const good = replayCheck([rp("TI ring", "touch", ["TI"], pose(ringTI, 30)), rp("FIST", "neg", undefined, pose([20, 110, 110, 110, 110])),
+  rp("NEARTI", "neg", ["TI"], pose([55, 70, 0, 0, 0], 30))], T);
+check(good.ok === 3 && good.bad.length === 0, "replay: correct holds pass, a near miss must read as its touch");
 const wrong = replayCheck([rp("TM ring", "touch", ["TM"], pose(ringTI, 30))], T);
 check(wrong.ok === 0 && wrong.bad[0] === "TM ring", "replay: a hold read as the wrong finger fails, and is named");
 

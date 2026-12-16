@@ -19,6 +19,7 @@ For what happened session by session, see [DOCUMENTATION.md](DOCUMENTATION.md). 
 | open | [Watchdog against the bootloader](#open-watchdog-against-the-bootloader) | Firmware |
 | open | [Pinky part faulty?](#open-pinky-part-faulty) | Hardware |
 | open | [Mux RST on a GPIO](#open-mux-rst-on-a-gpio) | Hardware |
+| 2026-12-16 | [Touch matcher: nearest class in the pair's digits, near misses count](#2026-12-16--touch-matcher-nearest-class-in-the-pairs-digits-near-misses-count) | Touch detection |
 | 2026-11-24 | [Held SCL at boot: hand only, no reset loop](#2026-11-24--held-scl-at-boot-hand-only-no-reset-loop) | Firmware |
 | 2026-11-24 | [One calibration per batch row](#2026-11-24--one-calibration-per-batch-row) | Data |
 | 2026-11-23 | [v5 frames: banner and drop, no guessed scale](#2026-11-23--v5-frames-banner-and-drop-no-guessed-scale) | BLE |
@@ -225,6 +226,16 @@ For what happened session by session, see [DOCUMENTATION.md](DOCUMENTATION.md). 
 ---
 
 ## Decisions
+
+### 2026-12-16 | Touch matcher: nearest class in the pair's digits, near misses count
+
+**Options:** (M0) The old matcher: a radius per template, cut to half the distance to the near miss, fist, spread and flat. (A) M0 with near misses as touch templates. (C) Per pair, in its own two digits: the nearest class must be the pair, below 0.7 x the next class (ratio test, S05 7.3 design A) and a cap. (C1) The same with ratio 1: nearest class wins, cap only. (Cmah) C with a Mahalanobis distance from the within-hold covariance. (Cp, Cg) C on heading-free features: bend only, or gravity vectors. (D) C after re-anchoring each digit's sideways angle at FLATCHECK. (E) Fingertip distance by forward kinematics, not tried.
+
+**Choice:** C1. Classes are the four pairs (ring, straight and near-miss holds) and NONE (flat, fist, spread, flat check). A pair is on when its nearest hold is nearer than every other class in thumb plus that finger, and within `TOUCH_CAP` 0.49 (two digits about 20 deg off each). 1.3x the cap while it is already on.
+
+**Why:** Scored on the three real exports with `tools/eval_touch_methods.py`. The only real repeats (2026-11-07 self-test): M0 0 %, A 0 %, C 50 %, C1 100 %, no wrong pair. Leave one shape out: C1 88 %, 100 %, 100 % (M0 38, 29, 53). False touch on the hand-turn stage, FLATCHECK, the self-test flat hand and a left-out fist or spread: 0 for C1. The repeats sat 0.24 to 0.47 from their holds while each near miss sat 0.14 to 0.36 from its touch, so no radius around a hold works (M0). It follows L7 ([2026-11-16](#2026-11-16--touch-scope-imu-poses-only-a-near-miss-counts)), which the old matcher broke by using near misses as limits. Cmah, Cp and Cg let a left-out fist or spread read as a touch (50 %) or missed every repeat (Cg, attitude-bound). D made the repeats worse (0.32 to 0.40 for TI): the FLATCHECK offset is mostly a real pose change, not drift.
+
+**Cost:** It can't tell a touch from a 1 cm near miss, by design. A pose that is no class at all but sits within 20 deg of a touch hold reads as that touch. The cap has about 10 deg of room: 30 deg let a left-out fist through. Thin margins on the 2026-11-07 repeats (TR 0.25 against 0.29). One self-test of four touches is all the real repeat data there is, so the 100 % is weak evidence. Live on the glove: unverified. This does not undo [2026-11-16](#2026-11-16--touch-detector-fold-touch-poses-into-the-letter-classifier): the letter classifier stays the long-term detector, the session matcher stays the live readout and the drawing.
 
 ### 2026-11-24 | Held SCL at boot: hand only, no reset loop
 

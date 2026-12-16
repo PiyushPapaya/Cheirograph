@@ -35,7 +35,7 @@ let badFrames=0, mountTiltDeg=3, handMount=0, mountChecked=true, zeroEpoch=0, tp
 let runRec=null, guided=null, selfT=null, calState="idle", deviceName=null, lastMask=0;
 for(let i=0;i<6;i++)S.push({calibrated:true,bad:false,flag:"",bias:[0,0,0],noise:[.1,.1,.1],accBias:[0,0,0],dropCount:0,dropBad:false});
 const GUIDED_PREP_MS=5000,GUIDED_HOLD_MS=10000,GUIDED_USE_MS=7000,GUIDED_MIN_ROWS=30,GUIDED_MAX_SPREAD=0.1,GUIDED_TRIES=3;
-const TOUCH_TPL_MIN=.3,TOUCH_TPL_OFF=1.3,TOUCH_TPL_WEAK=.08,GUIDED_STAGES=new Array(17);`;
+const TOUCH_CAP=.49,TOUCH_TPL_OFF=1.3,TOUCH_TPL_WEAK=.08,GUIDED_STAGES=new Array(17);`;
 const L = new Function(stubs + "\n" + src + `
 return {T,newRunRec(){runRec=newRunRec();return runRec;},bbLog,runOver,buildExport,bbFrame,bbStageBegin,bbHoldBegin,bbStageEnd,makeBlackBox};`)();
 

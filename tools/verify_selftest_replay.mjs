@@ -3,9 +3,8 @@
 // a self-test that failed every touch) through the page's real sensor pipeline and checks:
 //  1. the replay reproduces the guided holds (so its numbers can be trusted),
 //  2. the self-test failure is not a timing bug (the pose was reached before scoring began),
-//  3. what detection can honestly do on this data: the touches sit further from their holds
-//     than the near-miss holds do, so no radius accepts them without accepting a near miss.
-//     The flat hand must read nothing, and the right finger must still be the nearest one.
+//  3. detection: every self-test repeat reads its pair (near misses count as touches, L7), and
+//     the flat hand reads nothing.
 //  4. the 3D thumb: during every self-test touch the drawn thumb tip meets the fingertip, and
 //     at rest (flat hand) the thumb stays home.
 // The live page also lost ~16 s between the run and the self-test that the black box did not
@@ -31,10 +30,11 @@ const pairOf = m => ({ index: "TI", middle: "TM", ring: "TR", pinky: "TP" })[m.n
 function run(zeroAtRunEnd) {
   const L = loadPage(page), PF = L.PAIR_FINGER, HAND = L.handDefault();
   const tpls = cal.templates.map(t => ({ ...t, digits: [0, ...t.pairs.map(p => PF[p])] }));
-  L.setTemplates(tpls);
   const negs = cal.stages.filter(s => s.kind !== "touch").map(s => {
     const m = /^NEAR(T[IMRP])$/.exec(s.name); return { label: s.name, mean: mean(s.rows), pairs: m ? [m[1]] : undefined };
   });
+  const refs = L.finishTemplates(tpls.map(t => ({ ...t })), negs);   // + near misses (L7) and NONE references, as guidedDone does
+  L.setTemplates(refs);
   const warp = L.buildWarp(tpls, negs, HAND, MX, cal.rolls);
   const runEnd = cal.marks.find(m => m.name === "FLATCHECK").f1;
   const at = {};
@@ -46,16 +46,16 @@ function run(zeroAtRunEnd) {
   // on the pair nearPair picks (as applyContact does)
   const drawn = (i, pair) => {
     const s = at[i], qs = L.unrollQs(s.q, cal.rolls), off = L.thumbWarp(warp, s.d), hw = L.warpHand(HAND, off, MX);
-    const on = Object.keys(L.templateTouch({}, tpls, s.d));
+    const on = Object.keys(L.templateTouch({}, refs, s.d));
     const pairs = on.length ? on : L.nearPair ? L.nearPair(qs, hw, MX) : [];
     const C = L.contactFix(qs, pairs, hw, MX), f = PF[pair];
     return { gap: dist(L.digitTip(0, qs[0], hw, MX, C[0]), L.digitTip(f, qs[f], hw, MX, C[f])), off: Math.hypot(...off), pairs };
   };
-  return { L, at, tpls, drawn };
+  return { L, at, tpls, refs, drawn };
 }
 
 const plain = run(false), gap = run(true);
-const { L, at, tpls } = plain;
+const { L, at, tpls, refs } = plain;
 
 // 1. fidelity
 let worst = 0;
@@ -77,20 +77,21 @@ for (const m of SELF.filter(pairOf)) {
   check(drift < 0.08, `${p}: pose was already held before scoring (last prep second ${prep.toFixed(2)}, check moves at most ${drift.toFixed(3)})`);
 }
 
-// 3. detection, honestly
+// 3. detection. Until 2026-12-16 the detector used each pair's near miss as a limit and scored 0 %
+// here: the repeats sat 2-3.5x the radius away. Now near misses count as touches (L7) and a pair
+// reads when its nearest hold beats every other class in its own digits, within TOUCH_CAP.
 for (const m of SELF) {
   const p = pairOf(m), rows = [];
   for (let i = m.fHold; i < m.f1; i++) rows.push(at[i].d);
-  const meter = L.touchMeter(mean(rows));
+  const on = rows.map(r => Object.keys(L.templateTouch({}, refs, r)));
   if (!p) {
-    const hits = rows.filter(r => !Object.keys(L.templateTouch({}, tpls, r)).length).length;
-    check(hits === rows.length, `flat hand reads nothing touching (${hits}/${rows.length})`);
+    const none = on.filter(o => !o.length).length;
+    check(none === rows.length, `flat hand reads nothing touching (${none}/${rows.length})`);
     continue;
   }
-  const mine = meter.find(x => x.p === p), ratio = mine.d / mine.r;
-  const best = meter.slice().sort((a, b) => a.d / a.r - b.d / b.r)[0].p;
-  check(ratio > 2, `${p}: touch sits ${mine.d.toFixed(2)} from its holds, ${ratio.toFixed(1)}x the radius; its near miss sits at 2x, so they can't be separated`);
-  check(best === p, `${p}: still the nearest pair relative to its radius (best ${best})`);
+  const hit = on.filter(o => o.length === 1 && o[0] === p).length / rows.length;
+  const mine = L.touchMeter(mean(rows)).find(x => x.p === p);
+  check(hit >= 0.9, `${p}: the repeat reads ${p} on ${(100 * hit).toFixed(0)} % of frames (meter ${mine.d.toFixed(2)} / ${mine.r.toFixed(2)})`);
 }
 
 // 4. drawn thumb

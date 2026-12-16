@@ -568,7 +568,7 @@ const S=META.map(()=>({
   last:0, alive:false, dropCount:0,
   dropBad:false, goodRun:0, prevFlag:"", prevBad:false,   // firmware-dropout latch (see parseFrame)
   // self-healing state (see "self-healing" below parseFrame)
-  stillS:0, aSlow:null, tiltErr:180, calUp:null, clipT:-Infinity, dropT:-Infinity, zeroT:0,
+  stillS:0, aSlow:null, tiltErr:180, calUp:null, clipT:-Infinity, dropT:-Infinity, zeroT:0, reHead:null,
   hist:{gx:[],gy:[],gz:[],ax:[],ay:[],az:[]},
 }));
 
@@ -1208,9 +1208,9 @@ function touchState(prev,probs){return probs.map((p,i)=>prev[i]?p>0.4:p>0.6);}
 // Guided calibration: a still hold, then a set of 10 s holds. Touch holds become templates of
 // THIS session. That is the point: re-seating the glove shifts every reading by a few degrees,
 // and on synthetic data that offset alone was enough to hide a touch. A template recorded in
-// the session has the same offset as the live pose, so it cancels. The other holds teach what
-// is NOT a touch: near misses, a fist and a spread hand limit how far each template reaches.
-// A template matches when all of its digits are near it. The other fingers can do anything.
+// the session has the same offset as the live pose, so it cancels.
+// Classes: each thumb-finger pair (its ring, straight and near-miss holds: a near miss counts as
+// a touch, DECISIONS 2026-11-16) and NONE (flat, fist, spread, flat check). See templateTouch.
 // The first 3 s of a hold are the hand settling. Everything after that is used: the first glove
 // run gated samples on stillness and threw away up to two thirds of steady holds, while the
 // real spread was 0.007-0.017. So spread alone now decides whether a hold is usable.
@@ -1232,9 +1232,13 @@ const GUIDED_STAGES=[
 ];
 const TOUCH_NAMES={TI:"thumb·index",TM:"thumb·middle",TR:"thumb·ring",TP:"thumb·pinky"};
 const FLAT_DIRS=Array.from({length:15},(_,i)=>i%3===2?1:0);   // straight digits point along +Z
-// Radius in dir units: two digits each 12 deg off is about 0.3. A starting value: the
-// near-miss, fist and spread holds of each session pull it in where they need to.
-const TOUCH_TPL_MIN=0.3, TOUCH_TPL_OFF=1.3, TOUCH_TPL_WEAK=0.08;
+// TOUCH_CAP: the farthest a pose may sit from its pair's nearest hold and still count, in dir
+// units over the two digits. Two digits each 20 deg off: 2*sin(10 deg)*sqrt(2) = 0.49. Real
+// repeat touches landed 0.24-0.47 from their holds (2026-11-07 self-test), so a tighter cap
+// can't work. 30 deg let a left-out fist read as a touch (tools/eval_touch_methods.py).
+// TOUCH_TPL_OFF widens it while a touch is on, so it doesn't flicker. TOUCH_TPL_WEAK: a
+// template whose margin to another class is under this is reported as weak.
+const TOUCH_CAP=0.49, TOUCH_TPL_OFF=1.3, TOUCH_TPL_WEAK=0.08;
 const stageDigits=st=>st.pairs?[0,...st.pairs.map(p=>PAIR_FINGER[p])]:[0,1,2,3,4];
 function digitDist(digits,a,b){
   let d=0;
@@ -1252,44 +1256,71 @@ function makeTemplate(stage,rows,quats){
   const mean=FLAT_DIRS.map((_,k)=>rows.reduce((s,r)=>s+r[k],0)/rows.length);
   const spread=Math.sqrt(rows.reduce((s,r)=>s+digitDist(digits,r,mean)**2,0)/rows.length);
   const q=quats?[0,1,2,3,4].map(i=>meanQuat(quats.map(r=>r[i]))):null;
-  return {pairs:stage.pairs,shape:stage.shape,digits,mean,q,spread,radius:Math.max(TOUCH_TPL_MIN,3*spread),limitedBy:null,weak:false};
+  return {pairs:stage.pairs,shape:stage.shape,digits,mean,q,spread,radius:TOUCH_CAP,limitedBy:null,weak:false};
 }
-// Never reach past halfway to something that is not this touch, or that pose would read as
-// touching. The flat hand is always such a pose. A straight touch can sit close to it.
+// Turns the session's holds into the reference list templateTouch reads. The touch holds stay
+// first and unchanged (buildWarp and the ring/straight drawing use them). Added after them:
+// each near-miss hold as a template of its pair (role "near", L7), and the NONE references
+// (role "none", no pairs): an ideal flat hand plus every other non-touch hold.
+// radius is then the margin: half the distance from the template to the nearest other class in
+// its pair's digits, at most TOUCH_CAP. limitedBy names that class. A small margin is "weak".
 function finishTemplates(templates,negs){
-  const others=[{label:"FLAT",mean:FLAT_DIRS},...negs];
-  for(const t of templates)for(const n of others){
-    const half=digitDist(t.digits,t.mean,n.mean)/2;
-    if(half<t.radius){t.radius=half;t.limitedBy=n.label;}
+  const out=templates.slice();
+  for(const n of negs){
+    const near=!!(n.pairs&&n.pairs.length);
+    out.push({pairs:near?n.pairs:[],shape:near?"near":n.label,role:near?"near":"none",label:n.label,
+      digits:near?[0,...n.pairs.map(p=>PAIR_FINGER[p])]:[0,1,2,3,4],mean:n.mean,q:null,spread:0,radius:TOUCH_CAP,limitedBy:null,weak:false});
   }
-  // A 1 cm gap is the same size in any pose, so the tightest radius of a pair holds for all of
-  // its poses. Only the ring poses have a near-miss hold, and this carries it to the straight ones.
-  for(const t of templates){
-    if(t.pairs.length!==1)continue;
-    for(const o of templates)if(o.pairs.length===1&&o.pairs[0]===t.pairs[0]&&o.radius<t.radius){t.radius=o.radius;t.limitedBy=o.limitedBy;}
+  out.push({pairs:[],shape:"FLAT",role:"none",label:"FLAT",digits:[0,1,2,3,4],mean:FLAT_DIRS,q:null,spread:0,radius:TOUCH_CAP,limitedBy:null,weak:false});
+  for(const t of out){
+    if(t.role==="none"||t.pairs.length!==1)continue;
+    for(const o of out){
+      if(o.pairs.length===1&&o.pairs[0]===t.pairs[0])continue;
+      const half=digitDist(t.digits,t.mean,o.mean)/2;
+      if(half<t.radius){t.radius=half;t.limitedBy=o.label||o.pairs.join("+")+" "+o.shape;}
+    }
+    t.weak=t.radius<TOUCH_TPL_WEAK||t.radius<1.5*t.spread;
   }
-  for(const t of templates)t.weak=t.radius<TOUCH_TPL_WEAK||t.radius<1.5*t.spread;
-  return templates;
+  return out;
 }
-// prev[pair] is true while touching: leaving takes a wider radius, so it doesn't flicker.
-// That wider radius only applies when nothing matches outright. Otherwise moving from one
-// finger to the next would keep the old touch alive alongside the new one.
+// Per pair p, in p's two digits only (thumb and that finger; the other fingers can do anything):
+// d = distance to the nearest hold of p, other = distance to the nearest hold of any other class.
+// Two-pair templates (the old rock stage) are skipped.
+function pairScores(templates,dirs){
+  const out={};
+  for(const t of templates)if(t.pairs.length===1&&!out[t.pairs[0]])out[t.pairs[0]]={d:Infinity,other:Infinity};
+  for(const p in out){
+    const g=[0,PAIR_FINGER[p]];
+    for(const t of templates){
+      if(t.pairs.length>1)continue;
+      const d=digitDist(g,t.mean,dirs), o=out[p];
+      if(t.pairs[0]===p)o.d=Math.min(o.d,d);else o.other=Math.min(o.other,d);
+    }
+  }
+  return out;
+}
+// A pair is touching when, in its own digits, its nearest hold is nearer than every other
+// class AND within TOUCH_CAP (x TOUCH_TPL_OFF while it is already on). Chosen on the real
+// exports by tools/eval_touch_methods.py (method C1). If several pairs qualify the nearest wins.
+// prev[pair] is true while touching.
 function templateTouch(prev,templates,dirs){
-  const on={};
-  for(const t of templates)if(digitDist(t.digits,t.mean,dirs)<t.radius)t.pairs.forEach(p=>on[p]=true);
-  if(Object.keys(on).length)return on;
-  for(const t of templates)
-    if(t.pairs.every(p=>prev[p])&&digitDist(t.digits,t.mean,dirs)<t.radius*TOUCH_TPL_OFF)t.pairs.forEach(p=>on[p]=true);
-  return on;
+  let best=null;
+  const sc=pairScores(templates,dirs);
+  for(const p in sc){
+    const {d,other}=sc[p];
+    if(d<other&&d<TOUCH_CAP*(prev[p]?TOUCH_TPL_OFF:1)&&(!best||d<best.d))best={p,d};
+  }
+  return best?{[best.p]:true}:{};
 }
 // Run recorded holds back through the detector. A hold passes when most of its rows read
-// exactly what it should: its own pairs for a touch, nothing for anything else.
+// exactly what it should: its own pairs for a touch or a near miss (L7), nothing for the rest.
 function replayCheck(stages,templates){
   const bad=[]; let ok=0,total=0;
   for(const s of stages){
     if(s.kind==="move")continue;
+    if(s.pairs&&s.pairs.length>1)continue;   // two-pair holds are not detected
     total++;
-    const want=s.kind==="touch"?s.pairs:[];
+    const want=s.pairs||[];
     const hits=s.rows.filter(r=>{
       const on=Object.keys(templateTouch({},templates,r));
       return on.length===want.length&&want.every(p=>on.includes(p));
@@ -1577,8 +1608,8 @@ function guidedDone(){
   const replay=replayCheck(g.log,touchTemplates), flatDeg=flat?flatCheckDeg(flat.mean):null;
   runRec.result={replay,flatDeg,rolls:fingerRolls,
     anchors:warpAnchors.map(({offset,pairs,shape})=>({offset,pairs,shape})),
-    templates:touchTemplates.map(({pairs,shape,mean,q,spread,radius,limitedBy,weak})=>({pairs,shape,mean,q,spread,radius,limitedBy,weak}))};
-  const n=touchTemplates.length, total=GUIDED_STAGES.filter(s=>s.kind==="touch").length;
+    templates:touchTemplates.map(({pairs,shape,role,label,mean,q,spread,radius,limitedBy,weak})=>({pairs,shape,role,label,mean,q,spread,radius,limitedBy,weak}))};
+  const n=touchTemplates.filter(t=>!t.role).length, total=GUIDED_STAGES.filter(s=>s.kind==="touch").length;
   guidedEnd(`guided calibration: ${n}/${total} touches learned`,"complete");
   elText("coach",coachLines(touchTemplates,g.missed,{replay,flatDeg}).join("\n"));
 }
@@ -1703,7 +1734,7 @@ function buildExport(){
     anchors:res?res.anchors:[],templates:res?res.templates:[],selfTest:r.selfTest,selfTestStatus:r.selfStatus,selfTestPass:SELF_PASS,
     session:sessionFacts(),events:r.bb.events,errors:pageErrors,marks:r.bb.marks,
     settings:{prepMs:GUIDED_PREP_MS,holdMs:GUIDED_HOLD_MS,useMs:GUIDED_USE_MS,minRows:GUIDED_MIN_ROWS,maxSpread:GUIDED_MAX_SPREAD,tries:GUIDED_TRIES,
-      tplMin:TOUCH_TPL_MIN,tplOff:TOUCH_TPL_OFF,tplWeak:TOUCH_TPL_WEAK,steps:GUIDED_STAGES.length}};
+      tplCap:TOUCH_CAP,detector:"nearest class, cap",tplOff:TOUCH_TPL_OFF,tplWeak:TOUCH_TPL_WEAK,steps:GUIDED_STAGES.length}};
   // the raw frames are appended as text, so they never exist as one big object
   const body=JSON.stringify(head);
   return body.slice(0,-1)+',"raw":{"cols":'+JSON.stringify(bbCols(META.map(m=>m.name)))+',"rows":'+bbRowsJson(r.bb)+"}}";
@@ -1725,14 +1756,13 @@ function activeTouches(){
   if(touchTemplates.length)return Object.keys(tplOn);
   return TOUCH_MODEL?TOUCH_MODEL.pairs.filter((p,i)=>touchOn[i]):[];
 }
-// Distance to the nearest template of each pair against its limit, so a touch can be seen
-// approaching and the numbers can be read off while testing on the glove.
+// Distance to the nearest hold of each pair against its limit (TOUCH_CAP, or the nearest other
+// class if that is closer), so a touch can be seen approaching and the numbers read off on the glove.
 function touchMeter(dirs){
+  const sc=dirs?pairScores(touchTemplates,dirs):{};
   return TOUCH_FINGERS.map(([p])=>{
-    const ts=touchTemplates.filter(t=>t.pairs.length===1&&t.pairs[0]===p);
-    if(!ts.length||!dirs)return {p,d:null,r:null};
-    const b=ts.map(t=>({t,d:digitDist(t.digits,t.mean,dirs)})).sort((x,y)=>x.d/x.t.radius-y.d/y.t.radius)[0];
-    return {p,d:b.d,r:b.t.radius};
+    if(!sc[p])return {p,d:null,r:null};
+    return {p,d:sc[p].d,r:Math.min(TOUCH_CAP,sc[p].other)};
   });
 }
 function buildTouchPanel(){
@@ -1941,6 +1971,10 @@ function parseFrame(f){
     if(!(mask&(1<<sid))){
       st.dropT=performance.now();   // a missing frame is missing rotation: orientation untrusted until re-zero
       st.dropCount++;st.goodRun=0;
+      // The firmware re-inits a sensor that stops answering (a loose lead: the ring finger re-inited
+      // 21 times on 2026-12-16). Rotation during the gap is lost. Tilt comes back from gravity, but
+      // heading never would. Remember the finger's heading relative to the hand, restore it on return.
+      if(st.dropCount===1&&sid>0&&st.reHead==null)st.reHead=fingerHeadOff(st);
       if(st.dropCount>25&&!st.dropBad){
         // remember what the calibration verdict was, so recovery restores THAT rather
         // than blindly clearing a genuine calibration fault
@@ -2008,6 +2042,18 @@ function parseFrame(f){
 
     healBeta(st);
     st.fil.update(gc[0],gc[1],gc[2],st.aSmooth[0],st.aSmooth[1],st.aSmooth[2],dt);
+    // Back from a dropout: once tilt has re-converged, turn the filter about world vertical so the
+    // finger's heading relative to the hand is what it was when the data stopped. Assumes the
+    // finger did not swing sideways relative to the hand during the gap (usually 1-3 s).
+    if(st.reHead!=null&&st.tiltErr<HEAL_REHEAD_TILT_DEG){
+      const h=fingerHeadOff(st);
+      if(h!==null&&calState!=="run"){
+        _yawQ.setFromAxisAngle(_zUp,st.reHead-h);
+        const f=_rz.copy(st.fil.three()).premultiply(_yawQ); st.fil.q=[f.w,f.x,f.y,f.z];
+        bbLog("heading restored",{sid,deg:+((st.reHead-h)/DEG).toFixed(1)});
+      }
+      st.reHead=null;
+    }
     st.rel.copy(st.qRef).invert().multiply(st.fil.three());
     if(sid===0)st.rel.premultiply(mountQ).multiply(mountQi);   // sensor frame -> hand frame (mount angle, see learnMount)
 
@@ -2484,6 +2530,15 @@ const _hv=new THREE.Vector3(), _fwd=new THREE.Vector3(), _zUp=new THREE.Vector3(
 function refHeading(q,v){   // world heading (about +Z up) of body vector v under q
   _hv.copy(v).applyQuaternion(q);
   return Math.hypot(_hv.x,_hv.y)>0.3?Math.atan2(_hv.y,_hv.x):null;
+}
+// Finger's world heading minus the hand's (rad), from the live filters. null when either points
+// nearly straight up or down, or the hand sensor is bad. Used to carry a finger across a dropout.
+const HEAL_REHEAD_TILT_DEG=5;
+function fingerHeadOff(st){
+  const h=S[0]; if(h.bad||h.dropCount>0)return null;
+  const a=refHeading(st.fil.three(),_fwd.set(0,0,1));
+  const b=refHeading(h.fil.three(),_fwd.set(0,0,1).applyQuaternion(mountQi));
+  return a===null||b===null?null:a-b;
 }
 function alignHeadings(){
   const h=S[0]; if(h.bad||!h.calibrated)return;
@@ -3299,7 +3354,7 @@ function refreshOnce(){
     drawTrace(m.id);
   });
 
-  const tsi=touchStateInfo({running:!!guided,step:guided&&guided.i>=0?guided.i+1:0,steps:GUIDED_STAGES.length,n:touchTemplates.length,
+  const tsi=touchStateInfo({running:!!guided,step:guided&&guided.i>=0?guided.i+1:0,steps:GUIDED_STAGES.length,n:touchTemplates.filter(t=>!t.role).length,
     total:GUIDED_STAGES.filter(s=>s.kind==="touch").length,weak:touchTemplates.filter(t=>t.weak).length,
     stale:tplEpoch!==zeroEpoch,model:!!TOUCH_MODEL});
   const tse=document.getElementById("touchState");

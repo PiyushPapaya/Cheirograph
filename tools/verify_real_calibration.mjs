@@ -68,9 +68,10 @@ const gapOf = (t, hnd, C) => mean(t.pairs.map(p => {
   const qs = unrollQs(t.q, rolls), f = PAIR_FINGER[p];
   return dist(digitTip(0, qs[0], hnd, MX, C ? C[0] : undefined), digitTip(f, qs[f], hnd, MX, C ? C[f] : undefined));
 }));
-const before = all.templates.map(t => gapOf(t, hand));
-const warped = all.templates.map(t => gapOf(t, warpHand(hand, thumbWarp(warp, t.mean), MX)));
-const drawn = all.templates.map(t => {
+const touchT = all.templates.filter(t => t.q);   // near-miss and NONE references carry no quaternions
+const before = touchT.map(t => gapOf(t, hand));
+const warped = touchT.map(t => gapOf(t, warpHand(hand, thumbWarp(warp, t.mean), MX)));
+const drawn = touchT.map(t => {
   const hw = warpHand(hand, thumbWarp(warp, t.mean), MX);
   return gapOf(t, hw, contactFix(unrollQs(t.q, rolls), t.pairs, hw, MX));
 });

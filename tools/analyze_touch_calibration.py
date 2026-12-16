@@ -39,13 +39,37 @@ def ddist(digs, a, b):
     return float(np.linalg.norm(np.asarray(a)[idx] - np.asarray(b)[idx]))
 
 
-def read_set(templates, row):
-    """The dashboard's templateTouch with nothing touching before: pairs read as on."""
-    on = set()
-    for t in templates:
-        if ddist(digits_of(t["pairs"]), t["mean"], row) < t["radius"]:
-            on.update(t["pairs"])
-    return on
+TOUCH_CAP = 0.49         # TOUCH_CAP in the dashboard (2026-12-16)
+
+
+def refs_of(d):
+    """The reference list the dashboard's templateTouch reads (2026-12-16 on): touch templates,
+    near-miss holds as templates of their pair (L7) and NONE references (flat, fist, spread...).
+    Exports from before that carry only the touch templates; the rest is rebuilt from the holds."""
+    tpl = d.get("templates", [])
+    if any("role" in t for t in tpl):
+        return tpl
+    out = [t for t in tpl if len(t["pairs"]) == 1]
+    for s in d.get("stages", []):
+        if s["kind"] == "neg" and s.get("rows"):
+            near = s["name"].startswith("NEAR")
+            out.append({"pairs": [s["name"][4:]] if near else [], "role": "near" if near else "none",
+                        "shape": "near" if near else s["name"], "mean": np.array(s["rows"]).mean(0).tolist()})
+    out.append({"pairs": [], "role": "none", "shape": "FLAT", "mean": FLAT.tolist()})
+    return out
+
+
+def read_set(refs, row):
+    """The dashboard's templateTouch with nothing touching before: per pair, in its own two digits,
+    the nearest hold of the pair must beat every other class and sit within TOUCH_CAP."""
+    best = None
+    for p in {t["pairs"][0] for t in refs if len(t["pairs"]) == 1}:
+        digs = digits_of([p])
+        mine = min(ddist(digs, t["mean"], row) for t in refs if t["pairs"] == [p])
+        other = min(ddist(digs, t["mean"], row) for t in refs if len(t["pairs"]) < 2 and t["pairs"] != [p])
+        if mine < other and mine < TOUCH_CAP and (best is None or mine < best[1]):
+            best = (p, mine)
+    return {best[0]} if best else set()
 
 
 def roll_from_fist(d):
@@ -267,7 +291,8 @@ def holds(r):
             print(f"cancelled stages: {[m['name'] for m in cancelled]}")
     else:
         print("retries: not recorded (old export)")
-    expected = 16   # 17 steps, one of them the hand turn, which records no hold
+    steps = (d.get("settings") or {}).get("steps")
+    expected = steps - 1 if steps else 16   # one step is the hand turn, which records no hold
     done = len(stages)
     if d.get("version", 1) >= 3 and d.get("status") == "complete" and done + len(missed) < expected:
         r.bad(3, f"only {done} holds recorded and {len(missed)} missed, for {expected} hold stages")
@@ -276,19 +301,24 @@ def holds(r):
 def replay(r):
     d = r.d
     section("Replay of every hold through the detector")
-    tpl = d.get("templates", [])
-    if not tpl:
+    if not d.get("templates"):
         print("no templates in the file")
         return
+    tpl = refs_of(d)
+    print("detector: nearest class in the pair's digits, cap 0.49, near misses count as touches (L7)")
     ok = 0
     total = 0
     bad_names = []
     for s in d.get("stages", []):
         if s["kind"] == "move" or not s.get("rows"):
             continue
-        want = set(s.get("pairs") or []) if s["kind"] == "touch" else set()
+        want = set(s.get("pairs") or [])
         if s["kind"] == "touch" and not s.get("pairs"):
             want = set(s["name"].split(" ")[0].split("+"))
+        if s["name"].startswith("NEAR"):
+            want = {s["name"][4:]}          # L7: a near miss counts as its touch
+        if len(want) > 1:
+            continue                        # two-pair holds (old rock stage) are not detected
         rows = np.array(s["rows"])
         tally = {}
         for row in rows:
@@ -324,14 +354,16 @@ def radii(r):
         if s["kind"] == "neg" and s.get("rows"):
             negs[s["name"]] = np.array(s["rows"]).mean(axis=0)
     negs["FLAT"] = FLAT
+    print("radius: until 2026-12-16 the match limit; from then the margin to the nearest other class (detection uses TOUCH_CAP)")
     print(f"{'pose':<16}{'spread':>8}{'3*spread':>9}{'radius':>8}  limited by / nearest others (half distance)")
+    tpl = [t for t in tpl if t.get("role") != "none"]
     for t in tpl:
         name = "+".join(t["pairs"]) + " " + t["shape"]
         digs = digits_of(t["pairs"])
         near = sorted((ddist(digs, t["mean"], m) / 2, k) for k, m in negs.items())[:3]
-        lim = t.get("limitedBy") or "its own spread (min 0.3)"
+        lim = t.get("limitedBy") or ("nothing within the cap" if "role" in t or t["shape"] == "near" else "its own spread (min 0.3)")
         print(f"{name:<16}{t['spread']:>8.4f}{3 * t['spread']:>9.3f}{t['radius']:>8.3f}  {lim};  " + ", ".join(f"{k} {v:.2f}" for v, k in near))
-        if t.get("weak"):
+        if t.get("weak") and "spread" in t:
             r.bad(3, f"{name}: weak (radius {t['radius']:.2f}, limited by {lim})")
     rr = sorted(t["radius"] for t in tpl)
     print(f"radius range {rr[0]:.3f} to {rr[-1]:.3f}")
