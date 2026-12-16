@@ -12,7 +12,7 @@ Roadmap: [GENERAL_PLAN.md](GENERAL_PLAN.md). Design choices: [DECISIONS.md](DECI
 
 ---
 
-## Where things stand (2026-11-24)
+## Where things stand (2026-12-16)
 
 | Area | State | Evidence |
 |---|---|---|
@@ -22,7 +22,7 @@ Roadmap: [GENERAL_PLAN.md](GENERAL_PLAN.md). Design choices: [DECISIONS.md](DECI
 | BLE stream + live 3D dashboard | Live on the glove since 2026-08-07. v4 ran at ~47 Hz. On v5, the 2026-11-07 black-box session measured 50 Hz: firmware spacing 20.0 ms median, dashboard mean 49.93 Hz (minimum 30.7 Hz, 11 gaps over 30 ms), 15609 frames, 0 lost, 0 bad | [08](08-ble-wireless-dashboard/), [10](10-touch-detection/) |
 | Hand-relative quaternion | In the dashboard (JS), not in firmware | [tools/](tools/) |
 | v5 firmware (runtime fault recovery) | **v5 plus the self-healing dashboard works on the glove (user-observed, 2026-10-31). Motion tests not re-run, no new numbers.** Dashboard also learns accel offsets live (synthetic test only). Flashed 2026-10-31. Motion tests found gyro clipping, a 17 Hz frame rate and a dashboard calibration bug. Fixes written and compiled (gyro ±2000 °/s, BLE link requests, closed-form calibration settle). Updated v5 flashed: serial shows 50 Hz connected and a 15 ms interval (the report printed MTU 527, the central's offer; the firmware asks for 247, which is the most the stack allows). The 2026-11-07 black-box session confirmed 50 Hz at the dashboard (15609 frames, 0 lost). Motion tests not re-run. Dashboard now has self-healing (stillness-based bias tracking, adaptive snap-back, auto re-zero on a flat hand, HEALTH readout): replay on the old captures cut end-of-test finger error to under 5 deg in most tests, not yet tried on the glove. Recovery paths still untested | [09](09-firmware-hardening/) |
-| v6 firmware (watchdog, frame flags) | Written 2026-11-23, three faults fixed on the desk 2026-11-24, compiles (135856 bytes). The pulled-out logic runs in `tools/verify_firmware_v6.mjs`. Dashboard reads the new flags and shows "flash v6" on a v5 stream. **Not flashed, fault tests F1 to F7 not run (unverified)** | [11](11-firmware-watchdog/) |
+| v6 firmware (watchdog, frame flags) | Written 2026-11-23, three faults fixed on the desk 2026-11-24, compiles (135856 bytes). Rollback binaries for v5 and v6 exported 2026-12-16 (`binaries/` in stages 09 and 11). The first flash attempt on 2026-12-16 failed because the IDE Serial Monitor held the port. The pulled-out logic runs in `tools/verify_firmware_v6.mjs`. Dashboard reads the new flags and shows "flash v6" on a v5 stream. **Not flashed, fault tests F1 to F7 not run (unverified)** | [11](11-firmware-watchdog/) |
 | Thumb rig (dashboard) | Reworked twice on 2026-11-07 (see the correction in that entry). Now: anchor under the palm, tip sensor's rotation split over base and tip joint (`THUMB_BASE_FRAC` 0.5, a guess). Checked offline with `tools/verify_thumb_rig.mjs`. **Not yet tried on the glove (unverified).** The single measured flex axis was dropped | [tools/](tools/) |
 | Thumb tracking | **Dashboard changes made 2026-11-07 (anchor under the palm, rotation split over two joints, readout is total rotation). Not tried on the glove, no clean 50 Hz thumb CSV yet.** Verified only with injected rotations and `tools/verify_thumb_rig.mjs`. The thumb sensor is on the tip segment per the user (not visible in the July photo). | [tools/](tools/), [motion tests](09-firmware-hardening/motion-tests/README.md) |
 | Thumb curl | Works on the glove (user-observed, 2026-11-07, no CSV). The split rotation fix is confirmed visually only | [tools/](tools/) |
@@ -50,6 +50,17 @@ Pinky accel "25–28 % low" (2026-08-07): explained on 2026-10-31. It is a zero-
 ---
 
 ## Entries
+
+### 2026-12-16 | Phase 8: merge, rollback binaries, session 01 guide
+
+**Plan:** Get from desk work to the first real data. Merge the 2026-11-25 desk review, back up v5, flash v6, and write one step-by-step guide for a single glove session that ends with letter data.
+**Achieved:**
+- Reviewed the three commits on `overnight-2026-11-25` (v6 desk fixes, tool fixes, batch persistence) and fast-forwarded `master` to them. `python tools/run_all_checks.py`: all 7 checks pass. The three dashboard copies match (md5 `d7bd832f`).
+- Compiled v5 (133312 bytes) and v6 (135856 bytes) with Seeed nRF52 1.1.13 and kept the DFU packages as rollback: `09-firmware-hardening/binaries/09_firmware_hardening.ino.zip` and `11-firmware-watchdog/binaries/11_firmware_watchdog.ino.zip`. The v5 package is built from the committed source. That it matches what is on the glove is unverified.
+- Wrote [ml/session-01-guide.md](ml/session-01-guide.md). One sitting, about 2 h, in this order: F1b on v5, flash v6, F1 boot check, warm-up and calibration in the air, a short motion check (T0, T1, T2, T5) plus the curl sign and live checks of the finger bends, thumb and pinky, then `STARTER` session 01 (10 classes x 10 reps, prompt mode) with the serial log as the F6 soak. Fault tests F2, F3 and F5 come after the data is saved. A second session the same day is allowed after re-donning and 1 h.
+- Left out on purpose: the touch test (only the `CMD` set depends on it), the posture test (calibrating in the air is already agreed, L6), and F4 and F7 (they need leads unplugged on the glove).
+**Problems:** The first v6 upload failed with "Access is denied" on COM5, because the Arduino IDE Serial Monitor held the port. Nothing was written to the chip. That was lucky, because F1b has to run on v5.
+**Next:** Run the guide. Then `check_dataset.py` on the export, the motion-test analysis, and a first `train_baseline.py` once there are two sessions.
 
 ### 2026-11-24 | Desk review of v6, the batch session and the classifier
 

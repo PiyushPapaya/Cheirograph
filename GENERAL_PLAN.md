@@ -141,16 +141,15 @@ Collect more data for letter pairs the model confuses, write the final devlog, r
 
 ## Next steps, in order
 
-1. Clean slate: the dashboard work is committed and the status lines match the evidence (done 2026-11-20). Add a CI workflow that runs the offline checks.
-2. Fix Batch Capture before recording anything: the between-rep recal is bias-only (DECISIONS 2026-11-16) and must not move the zero pose, auto re-zero must be off while a batch runs, and the export needs a header with dashboard version, accel offsets and bias.
-3. Make `check_dataset.py` subtract the accel offsets from that header. Today it would reject the pinky.
-4. Flash v6 ([`11-firmware-watchdog`](11-firmware-watchdog/), export the v5 binary first) and run F1b and F1. The dashboard refuses v5 frames since 2026-11-23, so nothing below works on v5. Then one glove session to close the open loops: motion tests T0 to T6 with Record on before Calibrate, the 5-minute still run and the bias on/off pair for Phase 5, the curl sign, and the flat-repeat test for the hand IMU mount. Add the posture test from `docs/log/specs/S03-calibration-posture-test.md`: `tools/analyze_posture.py` and `09-firmware-hardening/motion-tests/session-checklist.md` are ready.
-5. The v6 fault tests F2 to F7 from [`11-firmware-watchdog/README.md`](11-firmware-watchdog/README.md). F2 is the SDA short from the v5 list.
-6. The one-session touch test in [`10-touch-detection`](10-touch-detection/). Pick the pose-class detector or stop. Do not spend more than one session.
-7. Record a 20 to 30 s clip of the glove driving the 3D hand for the README.
-8. First real Phase 8 session with the 9-letter starter set. Run `check_dataset.py` on the export before anything else.
-9. Two more sessions on other days. Run `train_baseline.py` and compare the feature sets, leave-one-session-out only.
-10. Port fusion and features to C++ in a new stage folder and check it against the dashboard on recorded frames.
+Steps 1 to 3 of the 2026-11-20 list are done: CI runs the offline checks, Batch Capture keeps the zero pose and writes a meta header, and `check_dataset.py` subtracts the offsets from it.
+
+1. **Session 01, one sitting, follow [ml/session-01-guide.md](ml/session-01-guide.md):** F1b on v5, flash v6, F1 boot check, short motion check (T0, T1, T2, T5), curl sign, then `STARTER` session 01 with the serial log as the F6 soak. Run `check_dataset.py` on the export before anything else.
+2. Fault tests F2, F3 and F5 after the data is saved. F4, F4b and F7 in a later session ([`11-firmware-watchdog/README.md`](11-firmware-watchdog/README.md)).
+3. Two more `STARTER` sessions, re-donning between them (one may be the same day, 1 h apart). Run `train_baseline.py` and compare the feature sets, leave-one-session-out only.
+4. The touch test (S05 section 7), one session at most. It decides SPACE and BKSP before the `CMD` set. Pick the pose-class detector or stop.
+5. The next letter groups in S05 order: `CMD`, `FIST`, `VUR`, `ROUND`, `ATT`. Top up confused pairs.
+6. Record a 20 to 30 s clip of the glove driving the 3D hand for the README (planned inside session 01).
+7. Port fusion and features to C++ in a new stage folder and check it against the dashboard on recorded frames.
 
 ---
 
