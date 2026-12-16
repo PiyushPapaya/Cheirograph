@@ -91,7 +91,7 @@ let touchTemplates=[],tplOn={},TOUCH_MODEL=null,touchOn=[],zeroEpoch=0;
 function pushHist(){} function pushBatchRaw(){} function pushBatchRel(){} function bbFrame(){} function setStatus(t){STATUS.push(t);} function updateButtons(){} function clearInterval(){}
 function bbLog(t,d){BB.push([t,d]);}`;
   return new Function(stubs + NL + src + `
-return {BB,STATUS,els:_els,flags(){return {scaleWarned,dogSeen,lastMask};},T,S,ACC_OFFSET,parseFrame,nearPair,handDefault,digitTip,digitBase,contactFix,unrollQs,buildWarp,thumbWarp,warpHand,PAIR_FINGER,finishCalibration,touchDirs,handRelQuat,touchMeter,templateTouch,digitDist,
+return {BB,STATUS,els:_els,flags(){return {scaleWarned,dogSeen,lastMask};},T,S,ACC_OFFSET,parseFrame,nearPair,handDefault,digitTip,digitBase,contactFix,unrollQs,buildWarp,thumbWarp,warpHand,PAIR_FINGER,ringWeights,finishCalibration,touchDirs,handRelQuat,touchMeter,templateTouch,digitDist,
   makeTemplate,finishTemplates,replayCheck,pairScores,setHandMount,DEG,
   startCal(kind="initial"){calKind=kind;calAcc=META.map(()=>({n:0,gs:[0,0,0],gq:[0,0,0],as:[0,0,0]}));S.forEach(st=>st.calGyroEMA=null);calState="run";},
   bias(id){return S[id].bias.slice();},

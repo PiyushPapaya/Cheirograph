@@ -15,7 +15,7 @@ Full plan: [PLAN.md](PLAN.md).
 1. Connect the dashboard and calibrate as usual (flat, still).
 2. Press **Guided calibration**.
 3. Keep still for 20 s.
-4. Sixteen steps follow, 10 s holds: hand turn (mount check), fist, spread, then each finger to the thumb as a ring and as straight as you can make both digits, near misses (about 1 cm apart) and a final flat check. The last 7 s of each hold are used and a spread of 0.1 or less decides. There is no stillness gate. About 4.6 minutes in total.
+4. Twelve steps follow, 10 s holds: hand turn (mount check), fist, spread, then each finger to the thumb as a ring, near misses (about 1 cm apart) and a final flat check. The last 7 s of each hold are used and a spread of 0.1 or less decides. There is no stillness gate. About 3.4 minutes in total (estimate from 12 steps of about 15 s plus the 20 s still hold, not timed).
 5. Afterwards touch the thumb to a finger. The GESTURE readout names the pair and the 3D model draws the touch. The live bars show all four pairs as distance / limit, for example `TI 0.18/0.49`. A pair is on when its distance is under its limit.
 6. Press **Self-test**. It asks for the four thumb-finger touches plus a flat hand and scores what the detector says (pass at 70 %). The coach names weak or missed holds, the replay result and a drift warning over 15 deg.
 7. Press **Export calibration** to download JSON (version 3, the black box): raw frames of all six sensors, events, stage marks, holds with rows and q, templates, replay, flat check, finger rolls, thumb anchors and the self-test. It saves even after a stopped or disconnected run. Analyse it offline with `tools/analyze_touch_calibration.py`.
@@ -26,7 +26,7 @@ Rerun it if detection gets worse (sideways drift ages the templates). Templates 
 
 ## How touch is detected (2026-12-16)
 
-Every hold of the guided run is kept as a reference with a class. The four pair classes TI, TM, TR, TP each have three holds: ring, straight and the 1 cm near miss (a near miss counts as a touch, DECISIONS 2026-11-16, L7). The NONE class has an ideal flat hand plus the fist, spread and flat-check holds.
+Every hold of the guided run is kept as a reference with a class. The four pair classes TI, TM, TR, TP each have two holds: ring and the 1 cm near miss (a near miss counts as a touch, DECISIONS 2026-11-16, L7). The NONE class has an ideal flat hand plus the fist, spread and flat-check holds.
 
 For each pair, only two digits are looked at: the thumb and that finger. The other fingers can do anything. The pair is on when (1) its nearest hold is nearer than any hold of another class, and (2) that distance is under `TOUCH_CAP` 0.49, which is two digits each about 20 deg off. While a pair is on, the cap is 1.3x wider, so it doesn't flicker. If two pairs qualify, the nearer one wins.
 
@@ -41,7 +41,7 @@ Why this rule: `python tools/eval_touch_methods.py` scores seven matchers on the
 Fix or re-seat the ring lead first: the serial log of 2026-12-16 has 21 ring re-inits in 50 min.
 
 1. Connect, calibrate flat and still.
-2. Guided calibration, all 16 steps. Make each touch the way you will make it later, not extra carefully.
+2. Guided calibration, all 12 steps. Make each touch the way you will make it later, not extra carefully.
 3. Self-test. Then shake out the hand, put it back flat, and run Self-test a second time (this is the repeat the old matcher failed).
 4. Free test, about 2 min: each of the four touches 3 times with the hand in different attitudes (palm down, palm towards you, fingers up), then a fist, a spread hand, a flat hand and a few loose letters (A, B, L, Y). Note what the GESTURE readout says.
 5. Export calibration (it includes everything above) and run `python tools/analyze_touch_calibration.py <export.json>`.
@@ -75,13 +75,29 @@ python tools/verify_check_dataset.py
 - `calibration_2026-12-16_run1.json` and `_run2.json`: two guided runs on v6, no self-test. run1 has three firmware dropouts (ring twice, index once, about 200 frames). run2 is clean (13091 frames, 0 lost).
 - `tools/eval_touch_methods.py` compares the matchers on all three files. `node tools/verify_touch_real_runs.mjs` asserts the chosen one through the page code.
 
-## Ring vs straight drawing (2026-11-08)
+## Ring drawing (2026-12-16: ring only)
 
-The 3D hand draws a ring and a straight touch of the same pair as different shapes. The weight is display-only: a two-way softmax over the distances to this session's ring and straight templates (`SHAPE_TAU` 0.04, smoothed 0.2 per frame). A ring flattens the proximal segment 35 deg and curls the distal one 35 deg more. Detection and exports do not change.
+Guided calibration records a ring touch per pair and no straight touch. A ring and a straight touch of the same pair give the same total bend on the index (curl 59 % vs 62 %, DECISIONS 2026-12-16), so the straight stages told the matcher nothing new. The 3D hand now draws every detected touch as a ring: the proximal segment flattens 35 deg and the distal one curls 35 deg more, display only (`ringWeights`, `RING_EXTRA_DEG`). The softmax between ring and straight templates (`SHAPE_TAU`) is gone.
 
-- `node tools/verify_touch_shape.mjs` checks it on the v3 export. Mean PIP/DIP ring vs straight: TM 70 vs 0 deg, TR 60 vs 0, TP 67 vs 0, TI 49 vs 13. Tip gaps 0.002 to 0.041.
-- TI ring and straight templates are only 0.052 apart, so TI blends. Re-record it with a rounder O.
-- Not yet seen on the live glove (unverified).
+- `node tools/verify_touch_shape.mjs` checks it on the ring templates of the v3 export. Mean PIP/DIP ring vs the plain split: TI 62 vs 27 deg, TM 70 vs 35, TR 61 vs 26, TP 67 vs 32. Tip gaps 0.000.
+- The older exports (2026-11-07 v3, both runs of 2026-12-16) still hold straight stages. The scripts drop them on load. The files are unchanged.
+- Cost seen in the replay: the 2026-11-07 self-test repeats are drawn with a larger tip gap than before (mean gap TR 0.063 to 0.148, TP 0.079 to 0.187, limit in `verify_selftest_replay.mjs` raised from 0.15 to 0.2, finger width 0.38). Those repeats were probably flatter than a ring. Unverified on the glove.
+
+## Ring-only re-score (2026-12-16)
+
+The matcher is unchanged (nearest class, cap 0.49, near misses count as touches). Templates and test holds are the ring holds, the near misses and the non-touch holds only. Source: `node tools/verify_touch_real_runs.mjs` and `python tools/eval_touch_methods.py` (method C1).
+
+| Export | Holds read right | Hand turn, false touch | Self-test repeats | FLAT / fist / spread false touches |
+|---|---|---|---|---|
+| 2026-11-07 v3 | 11 of 11 (was 15 of 15 with straight) | 0 of 350 frames | 4 of 4 pairs read, 100 % of frames each, wrong pair 0 % | 0 (flat hand 150 frames; FLATCHECK and left-out fist and spread 0.00) |
+| 2026-12-16 run1 | 11 of 11 (was 15 of 15) | 0 of 310 frames | no self-test | 0 |
+| 2026-12-16 run2 | 11 of 11 (was 15 of 15) | 0 of 349 frames | no self-test | 0 |
+
+- "Holds read right" is the replay check on the export's own holds, so it is a self-check, not a test on new data. It says the templates are consistent with each other.
+- The old "leave one shape out" test is gone. Its replacement is "leave the ring holds out": C1 reads 74 % (v3), 25 % (run1), 100 % (run2) of the ring holds by the near-miss template alone, 0 to 26 % wrong pair. That is a harsher test than before, and run1 is weak. Each number is four holds per export (one hold per pair), so none of this is more than a small sample.
+- Near misses scored as touches when the model was not trained on them (C1): 0.25 (v3), 0.61 (run1), 0.75 (run2). Before, with straight holds: 0.25, 1.00, 0.74. Run1 got worse without the straight holds. A likely reason is that they gave each pair a second template (unverified). The other two exports did not change.
+- Self-test (v3, C1): 4 of 4 pairs, same as before. Only one self-test exists, so this is weak evidence.
+- Not run on the glove with the 12-step session (unverified).
 
 ## Known limits
 
@@ -89,8 +105,7 @@ The 3D hand draws a ring and a straight touch of the same pair as different shap
 - A pose that is no class at all but within about 20 deg of a touch hold reads as that touch. Only flat, fist and spread are known non-touches.
 - The real repeat evidence is one self-test of four touches. Margins on it are thin (TR 0.25 against a limit of 0.29).
 - On synthetic data the trained detector failed the gate once session offsets exceeded the near-miss gap. Not a glove result.
-- Straight touches can sit close to a flat hand and be weak.
-- Auto re-zero can erase a straight touch held on a flat hand after about 1 s, outside the guided run.
+- Auto re-zero can erase a touch held on a flat hand after about 1 s, outside the guided run.
 - Guided holds are in the JSON export, not in the Batch Capture dataset. Batch Capture is the dataset path.
 - The joint shares (q^0.5, q, q^1.35) are guesses. The learned thumb movement is interpolation between the holds of one session. Its small tip gaps (0.11 learned, 0.009 drawn, against 1.84 default) are partly by construction, because the offsets came from the same holds.
 - The first real export: 13 of 15 holds kept (NEARTM, NEARTP missed), ring and straight nearly one pose (distance 0.25 to 0.33), SPREAD read about 25 deg bent (cause unknown, unverified), Self-test not run.

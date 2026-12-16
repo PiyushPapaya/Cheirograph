@@ -8,6 +8,7 @@ For what happened session by session, see [DOCUMENTATION.md](DOCUMENTATION.md). 
 
 | Date | Decision | Area |
 |---|---|---|
+| 2026-12-16 | [Guided calibration: ring touches only](#2026-12-16--guided-calibration-ring-touches-only) | Touch detection |
 | 2026-12-16 | [Park touch detection, gestures by which fingers are up](#2026-12-16--park-touch-detection-gestures-by-which-fingers-are-up) | Data |
 | open | [Thumb-aware ML features](#open-thumb-aware-ml-features) | Data |
 | open | [Guided functional calibration](#open-guided-functional-calibration) | Calibration |
@@ -227,6 +228,16 @@ For what happened session by session, see [DOCUMENTATION.md](DOCUMENTATION.md). 
 ---
 
 ## Decisions
+
+### 2026-12-16 | Guided calibration: ring touches only
+
+**Options:** (1) Keep a ring and a straight touch per pair (16 steps). (2) Keep the ring only (12 steps). (3) Keep the straight only.
+
+**Choice:** 2. The 4 straight stages and the ring-vs-straight drawing weight (`shapeWeight`, `shapeWeights`, `SHAPE_TAU`, `SHAPE_SMOOTH`) are removed. A detected touch is always drawn as a ring (`ringWeights`, w = 1). The matcher is unchanged.
+
+**Why:** The park-touch entry above measured the same total bend for both touches (index curl 59 % vs 62 %), so the straight holds add no class the matcher or the drawing can use. They cost 4 of 16 steps, about a quarter of the session, and the straight pose is the one that sits close to a flat hand and comes out weak. A ring is the pose people actually make for an O. Re-scored on the three real exports with the straight holds dropped on load (`10-touch-detection/README.md`): 11 of 11 holds read on each, 0 false touches on the hand turn, FLATCHECK, the flat hand and a left-out fist or spread, v3 self-test still 4 of 4.
+
+**Cost:** Each pair now has one touch template plus its near miss, so the matcher has less to match against. Near misses read as touches without being trained on: 0.25 (v3), 0.61 (run1), 0.75 (run2), against 0.25, 1.00, 0.74 before, so run1 is worse. Leaving the ring holds out gives 74 %, 25 % and 100 % (four holds per export, small samples). The replayed v3 self-test is drawn with a larger tip gap (TR 0.148, TP 0.187 against 0.063 and 0.079), so the display limit in `verify_selftest_replay.mjs` went to 0.2. A real straight touch is drawn as a ring. Live on the glove with 12 steps: unverified.
 
 ### 2026-12-16 | Park touch detection, gestures by which fingers are up
 

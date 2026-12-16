@@ -6,8 +6,8 @@
 // Checks, per file:
 //   1. every recorded hold reads what it should (replayCheck, near misses as touches),
 //   2. the hand-turn stage (fingers straight, hand moving) reads no touch,
-//   3. leave one shape out: templates without the ring holds still read the ring holds, and the
-//      other way round (a different pose of the same touch, a stand-in for a sloppy repeat),
+//   3. (removed 2026-12-16: it left the ring or the straight holds out, and guided calibration now
+//      keeps ring touches only, so the straight holds of the older exports are dropped on load),
 //   4. 2026-11-07 v3 only: the self-test repeats after the run (the old detector scored 0 % on all
 //      four) read the right pair, and the flat hand reads nothing,
 //   5. 2026-12-16 run1 only: the three firmware dropouts (ring twice, index once) are bridged and
@@ -60,6 +60,7 @@ const frac = (xs, f) => xs.filter(f).length / xs.length;
 for (const file of ["calibration_2026-11-07_v3.json", "calibration_2026-12-16_run1.json", "calibration_2026-12-16_run2.json"]) {
   console.log(`\n== ${file}`);
   const cal = JSON.parse(readFileSync(join(here, "..", "10-touch-detection", file), "utf8"));
+  cal.stages = cal.stages.filter(s => !/ straight$/.test(s.name));   // ring touches only (DECISIONS 2026-12-16)
   const L = loadPage();
   const tpls = build(L, cal);
 
@@ -73,18 +74,6 @@ for (const file of ["calibration_2026-11-07_v3.json", "calibration_2026-12-16_ru
   const mv = dirs.slice(move.fHold + 150, move.f1).filter(Boolean);
   const mvFalse = frac(reads(L, tpls, mv), on => on.length > 0);
   check(mvFalse === 0, `hand turning, fingers straight: ${(100 * mvFalse).toFixed(1)} % of ${mv.length} frames read a touch (limit 0)`);
-
-  // 3
-  const shapeRec = [];
-  for (const left of ["ring", "straight"]) {
-    const t2 = build(L, cal, st => st.shape !== left);
-    const test = cal.stages.filter(s => s.kind === "touch" && stageOf(s).shape === left && stageOf(s).pairs.length === 1);
-    const rec = test.map(s => frac(reads(L, t2, s.rows), on => on.length === 1 && on[0] === stageOf(s).pairs[0]));
-    console.log(`     trained without the ${left} holds, the ${left} holds read their pair: TI TM TR TP ${rec.map(r => r.toFixed(2)).join(" ")}`);
-    shapeRec.push(...rec);
-  }
-  const sm = shapeRec.reduce((a, b) => a + b, 0) / shapeRec.length;
-  check(sm >= 0.85, `leave one shape out: ${(100 * sm).toFixed(0)} % of the left-out holds read their pair (limit 85 %)`);
 
   // 4
   for (const m of cal.marks.filter(x => x.name.startsWith("SELF"))) {

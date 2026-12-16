@@ -10,8 +10,10 @@ FLATCHECK is never trained on, it is a test. Test sets:
   self    the self-test repeats after the run (only 2026-11-07 v3 has them): real repeats.
   neg     frames that must read no touch: MOVE (hand turning, fingers straight), FLATCHECK,
           and the self-test flat hand.
-  shape   leave-one-shape-out: train on ring (+near), test the straight holds, and the other
-          way round. A different pose of the same touch, a stand-in for a sloppy repeat.
+  ringLO  leave the ring holds out: train on near misses (+ the rest), test the ring holds.
+          A different pose of the same touch, a stand-in for a sloppy repeat. (Until 2026-12-16
+          this left one shape out of ring and straight. Guided calibration now keeps ring touches
+          only, so the straight holds of the older exports are not loaded at all.)
   drift   the touch holds with each digit turned by the offset the run itself measured
           between its start and FLATCHECK (sideways about the hand's +Y, bend about +X).
   negLO   the fist and the spread hand, each left out of training, must read no touch.
@@ -108,6 +110,8 @@ class Session:
                 continue
             if "+" in m["name"]:
                 continue                                   # the old two-pair rock stage
+            if m["name"].endswith(" straight"):
+                continue                                   # dropped 2026-12-16: ring touches only
             self.holds[m["name"]] = window(self.d, m["name"])
         st = next(x for x in self.d["marks"] if x["name"] == "STILL")
         self.start = np.arange(st["f1"] // 2, st["f1"] // 2 + 25)   # first 1 s after the zero, hand still flat
@@ -273,18 +277,17 @@ def evaluate(S):
             rec = []
             for name, idx in S.holds.items():
                 cls, kind = stage_class(name)
-                if kind in ("ring", "straight"):
+                if kind == "ring":
                     rec.append(score(det(rotate(S.dirs[S.ok(idx)], *S.drift), S.grav[S.ok(idx)]), cls))
             r["drift"] = merge(rec)
-        # shape: leave one shape out
+        # ringLO: leave the ring holds out, test them
         rec = []
-        for shape in ("ring", "straight"):
-            other = make(S.train(lambda n, c, k: k != shape))
-            for name, idx in S.holds.items():
-                cls, kind = stage_class(name)
-                if kind == shape:
-                    rec.append(score(other(S.dirs[S.ok(idx)], S.grav[S.ok(idx)]), cls))
-        r["shape"] = merge(rec)
+        other = make(S.train(lambda n, c, k: k != "ring"))
+        for name, idx in S.holds.items():
+            cls, kind = stage_class(name)
+            if kind == "ring":
+                rec.append(score(other(S.dirs[S.ok(idx)], S.grav[S.ok(idx)]), cls))
+        r["ringLO"] = merge(rec)
         # near misses, scored as touches (L7), by a model not trained on them
         if mname != "M0":
             nonear = make(S.train(lambda n, c, k: k != "near"))
@@ -370,12 +373,12 @@ def main():
             print("self-test touch distance to its nearest hold / after sideways re-anchor / near miss to touch:")
             for p, v in res["_repeat"].items():
                 print(f"  {p}: {v['to_touch']:.2f} / {v['to_touch_reanchored']:.2f} / {v['near_to_touch']:.2f}")
-        print(f"{'method':6} {'self rec':>8} {'self wrong':>10} {'shape rec':>9} {'shape wrong':>11} {'drift rec':>9} {'near rec':>8} {'false':>6} {'falseLO':>7}")
+        print(f"{'method':6} {'self rec':>8} {'self wrong':>10} {'ringLO rec':>10} {'ringLO wrong':>12} {'drift rec':>9} {'near rec':>8} {'false':>6} {'falseLO':>7}")
         for m, r in res.items():
             if m.startswith("_"):
                 continue
             g = lambda k, f: f"{r[k][f]:.2f}" if k in r and f in r[k] else "-"
-            print(f"{m:6} {g('self', 'recall'):>8} {g('self', 'wrong'):>10} {g('shape', 'recall'):>9} {g('shape', 'wrong'):>11}"
+            print(f"{m:6} {g('self', 'recall'):>8} {g('self', 'wrong'):>10} {g('ringLO', 'recall'):>10} {g('ringLO', 'wrong'):>12}"
                   f" {g('drift', 'recall'):>9} {g('near', 'recall'):>8} {g('neg', 'false'):>6} {g('negLO', 'false'):>7}"
                   + (f"   self per pair {r['self_per']}" if "self_per" in r else ""))
 

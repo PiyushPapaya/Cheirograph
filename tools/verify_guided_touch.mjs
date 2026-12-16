@@ -41,10 +41,11 @@ const ready = (ts, negs = []) => finishTemplates(ts, negs);
 const touch = GUIDED_STAGES.filter(s => s.kind === "touch");
 for (const pair of ["TI", "TM", "TR", "TP"]) {
   const mine = touch.filter(s => s.pairs.length === 1 && s.pairs[0] === pair).map(s => s.shape).join();
-  check(mine === "ring,straight", `${pair} has ring and straight`);
+  check(mine === "ring", `${pair} has one ring stage and no straight stage`);
   check(GUIDED_STAGES.some(s => s.kind === "neg" && s.pairs && s.pairs[0] === pair), `${pair} has a near-miss stage`);
 }
 check(!touch.some(s => s.pairs.length === 2), "no two-finger stage (rock removed 2026-12-16)");
+check(GUIDED_STAGES.length === 12, "12 stages");
 check(GUIDED_STAGES.some(s => s.kind === "move"), "there is a hand-turn stage");
 check(GUIDED_STAGES.filter(s => s.kind === "neg" && !s.pairs).length >= 3, "there are fist, spread and flat-check stages");
 check(GUIDED_STAGES[GUIDED_STAGES.length - 1].label === "FLATCHECK", "the run ends on a flat hand, to measure drift");
@@ -69,7 +70,7 @@ check(!templateTouch({}, T, edge).TI, "just outside the cap: stays off");
 check(templateTouch({ TI: true }, T, edge).TI, "just outside the cap: stays on when already on");
 
 // Moving between touches. Two-pair templates (the removed rock stage) are not detected.
-const S2 = ready([tpl(["TI"], "straight", pose([25, 20, 0, 0, 0])), tpl(["TM"], "straight", pose([30, 0, 25, 0, 0]))]);
+const S2 = ready([tpl(["TI"], "ring", pose([25, 20, 0, 0, 0])), tpl(["TM"], "ring", pose([30, 0, 25, 0, 0]))]);
 const moved = templateTouch({ TI: true }, S2, pose([30, 0, 25, 0, 0]));
 check(moved.TM && !moved.TI, "moving from index to middle drops the index");
 const rock = ready([tpl(["TM", "TR"], "rock", pose([67, 0, 75, 80, 0]))]);
@@ -92,8 +93,8 @@ const fist = pose([60, 110, 110, 110, 110], 30);
 const nf = ready([tpl(["TI"], "ring", pose([60, 100, 0, 0, 0], 30))], [{ label: "FIST", mean: fist }]);
 check(!templateTouch({}, nf, fist).TI, "a fist reads no touch");
 
-const nearFlat = ready([tpl(["TI"], "straight", pose([5, 4, 0, 0, 0], 3))]);
-check(!templateTouch({}, nearFlat, FLAT_DIRS).TI, `straight touch close to flat: the flat hand still reads none (margin ${nearFlat[0].radius.toFixed(2)})`);
+const nearFlat = ready([tpl(["TI"], "ring", pose([5, 4, 0, 0, 0], 3))]);
+check(!templateTouch({}, nearFlat, FLAT_DIRS).TI, `ring touch close to flat: the flat hand still reads none (margin ${nearFlat[0].radius.toFixed(2)})`);
 check(nearFlat[0].weak === true && nearFlat[0].limitedBy === "FLAT", "and the template is flagged weak, limited by FLAT");
 
 // Session offsets cancel.

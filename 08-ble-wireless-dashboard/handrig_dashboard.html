@@ -350,7 +350,7 @@
         <div class="gbody">
           <button id="cal" disabled>Calibrate · 20 s</button>
           <button id="zero" disabled>Zero orient.</button>
-          <button id="guided" disabled title="A 20 s still hold, then 16 steps of about 15 s: hand turn, fist, spread, each finger to the thumb as a ring and straight, near misses and a flat check. Teaches this session's touch poses. Click again or press Esc to stop.">Guided calibration</button>
+          <button id="guided" disabled title="A 20 s still hold, then 12 steps of about 15 s: hand turn, fist, spread, each finger to the thumb as a ring, near misses and a flat check. Teaches this session's touch poses. Click again or press Esc to stop.">Guided calibration</button>
           <button id="selftest" disabled title="After guided calibration: asks for each touch and scores what the detector says.">Self-test</button>
           <button id="calexport" disabled title="Download the whole run as JSON: raw frames, event log, holds, results and self-test. Works after a stopped or disconnected run too.">Export calibration</button>
           <label class="ctrl" title="Lower = smoother but weaker gravity correction, so residual gyro bias drifts more over time, even sitting still. Higher = snappier and more drift-resistant, slightly noisier instant readings. The floor is 0.1 because lower values visibly drift within seconds even when perfectly still: that is the filter converging too slowly to trust the accelerometer, not noise.">smoothing <input type="range" id="beta" min="0.1" max="0.3" step="0.01" value="0.1"><span id="betav">0.10</span></label>
@@ -924,19 +924,18 @@ function render(){
 // tips are drawn together. Both are eased like every other drawn rotation and return to rest
 // on their own. Display only: exports never read these.
 // Each digit's segments come from digitSegs(): the plain joint split, or during a touch the
-// ring or straight shape the session's templates point to (shapeWeights).
+// ring shape (ringWeights).
 const _cq=new THREE.Quaternion(), _bp=new THREE.Vector3();
-let shapeW={};
 function applyContact(k){
   const mx=DISPLAY.handModel==="left"?-1:1;
   const dirs=warpAnchors.length||touchTemplates.length?touchDirs(performance.now()):null;
   const hand=dirs&&warpAnchors.length?warpHand(HAND,thumbWarp(warpAnchors,dirs),mx):HAND;
   const qs=[1,2,3,4,5].map(id=>{const l=S[id].dispQ||_idQ;return [l.w,l.x,l.y,l.z];});
   const on=activeTouches(), pairs=on.length?on:nearPair(qs,hand,mx);
-  const sh=shapeWeights(shapeW,touchTemplates,pairs,dirs); shapeW=sh.next;
+  const ws=ringWeights(pairs);
   qs.forEach((q,i)=>{
     const g=fingerGroups[i+1]; if(!g)return;
-    const ud=g.userData, segs=digitSegs(i,q,sh.ws[i]), objs=i===0?[ud.segBase,ud.segTip]:[ud.segBase,ud.segMid,ud.segTip];
+    const ud=g.userData, segs=digitSegs(i,q,ws[i]), objs=i===0?[ud.segBase,ud.segTip]:[ud.segBase,ud.segMid,ud.segTip];
     segs.forEach((s,n)=>objs[n].quaternion.slerp(_cq.set(s[1],s[2],s[3],s[0]),k));
   });
   const C=contactFix(qs,pairs,hand,mx,sh.ws);
@@ -1015,44 +1014,21 @@ function digitBase(i,hand,mx){
   const a=FINGER_ANCHORS[DIGIT_NAMES[i]];
   return [a.x*mx,a.y??0.1,a.z];
 }
-// Ring or straight touch. Two touches of the same pair can have almost the same middle
-// phalanx, so with the fixed joint split above they drew alike. The data still tells them
-// apart: on the glove (v3, 2026-11-07) the ring and straight holds of a pair sit 0.25-0.33
-// apart in dir space, wider than any template radius (0.10-0.18). So during a touch the
-// drawing leans on the session's own templates for the shape. This is model-guided, not
-// measured: one sensor per digit can't see the joints. Display only.
-//   w = 1 / (1 + e^((d_ring - d_straight) / TAU))
-// d is the distance to each template, the same metric detection uses (digitDist on the thumb
-// and the target finger). This is a 2-way softmax of -d/TAU: it only depends on which
-// template is closer and by how much. Equal distances give 0.5; every 0.04 (TAU) of lead
-// multiplies the odds by e, so a 0.1 lead is already 92/8. Smoothed by SHAPE_SMOOTH per
-// frame so it doesn't flicker between the two.
-// w = 1 draws a RING: the measured middle phalanx stays where the sensor says, the proximal
-// segment flattens by RING_EXTRA_DEG and the distal one curls RING_EXTRA_DEG more, both about
-// the measured bend axis, so the PIP and DIP joints close into an O. For the thumb (sensor on
-// the tip) the base flattens the same amount, which bends the thumb more at its middle joint.
-// w = 0 draws STRAIGHT: every segment lies along the measured one, no joint bends.
-const SHAPE_TAU=0.04, SHAPE_SMOOTH=0.2, RING_EXTRA_DEG=35;
-function shapeWeight(templates,pair,dirs){
-  const one=s=>templates.find(t=>t.pairs&&t.pairs.length===1&&t.pairs[0]===pair&&t.shape===s);
-  const r=one("ring"), s=one("straight");
-  if(!r||!s||!dirs||dirs.length<15||!dirs.every(Number.isFinite))return null;
-  const dist=m=>{let d=0;for(const g of [0,PAIR_FINGER[pair]])for(let k=g*3;k<g*3+3;k++)d+=(m[k]-dirs[k])**2;return Math.sqrt(d);};
-  const w=1/(1+Math.exp((dist(r.mean)-dist(s.mean))/SHAPE_TAU));
-  return Number.isFinite(w)?w:null;
-}
-// prev: last frame's smoothed weight per pair. Returns the new one and a weight per digit
-// (null = no shape, the plain joint split). A pair that stops touching drops out, so its next
-// touch starts from its own value instead of an old one.
-function shapeWeights(prev,templates,pairs,dirs){
-  const next={}, ws=[null,null,null,null,null];
-  for(const p of pairs){
-    const w=shapeWeight(templates,p,dirs);
-    if(w==null)continue;
-    next[p]=p in prev?prev[p]+SHAPE_SMOOTH*(w-prev[p]):w;
-    ws[0]=ws[PAIR_FINGER[p]]=next[p];
-  }
-  return {next,ws};
+// A touch is always drawn as a ring. Guided calibration used to record a straight touch of each
+// pair as well, but the glove gave the same total bend for both (index curl 59 % vs 62 %,
+// DECISIONS 2026-12-16), so the data can't tell them apart and the straight stages are gone.
+// The measured middle phalanx stays where the sensor says, the proximal segment flattens by
+// RING_EXTRA_DEG and the distal one curls RING_EXTRA_DEG more, both about the measured bend
+// axis, so the PIP and DIP joints close into an O. For the thumb (sensor on the tip) the base
+// flattens the same amount, which bends the thumb more at its middle joint. This is
+// model-guided, not measured: one sensor per digit can't see the joints. Display only.
+// ws[i] = 1 for the thumb and the finger of each touching pair, null (plain joint split) for
+// the rest.
+const RING_EXTRA_DEG=35;
+function ringWeights(pairs){
+  const ws=[null,null,null,null,null];
+  for(const p of pairs)ws[0]=ws[PAIR_FINGER[p]]=1;
+  return ws;
 }
 // q followed by an extra turn of rad about q's own axis: more (or, rad < 0, less) of the same
 // bend. Below ~6 deg the axis is noise, so it falls back to X, the finger's hinge.
@@ -1061,8 +1037,8 @@ function bendMore(q,rad){
   const ax=n>0.05?[s*q[1]/n,s*q[2]/n,s*q[3]/n]:[1,0,0], h=Math.sin(rad/2);
   return qMul(q,[Math.cos(rad/2),ax[0]*h,ax[1]*h,ax[2]*h]);
 }
-// Each segment's orientation relative to the digit's rest, base first. w as in shapeWeight.
-// Straight (w = 0) puts the proximal exponent at 1, ring (w = 1) at the usual split.
+// Each segment's orientation relative to the digit's rest, base first. w = 1 draws the ring,
+// null the plain joint split.
 function digitJoints(i,q,w){
   if(i===0){
     if(!Number.isFinite(w))return [qPow(q,THUMB_BASE_FRAC),q];   // also null: no shape
@@ -1129,8 +1105,8 @@ function thumbWarp(anchors,dirs){
 }
 function warpHand(hand,off,mx){return {...hand,thumb:[hand.thumb[0]+off[0]*mx,hand.thumb[1]+off[1],hand.thumb[2]+off[2]]};}
 function buildWarp(templates,negs,hand,mx,rolls){
-  const offsetOf=t=>{   // measured in the shape the hold will be drawn in (shapeWeights)
-    const qs=unrollQs(t.q,rolls), {ws}=shapeWeights({},templates,t.pairs,t.mean), a=digitTip(0,qs[0],hand,mx,undefined,ws[0]), o=[0,0,0];
+  const offsetOf=t=>{   // measured in the shape the hold will be drawn in (ringWeights)
+    const qs=unrollQs(t.q,rolls), ws=ringWeights(t.pairs), a=digitTip(0,qs[0],hand,mx,undefined,ws[0]), o=[0,0,0];
     for(const p of t.pairs){const f=PAIR_FINGER[p],b=digitTip(f,qs[f],hand,mx,undefined,ws[f]);for(let k=0;k<3;k++)o[k]+=(b[k]-a[k])/t.pairs.length;}
     return o;
   };
@@ -1148,7 +1124,7 @@ function buildWarp(templates,negs,hand,mx,rolls){
 // is turned at its base toward the point between the two tips, a few times over (the idea
 // behind cyclic coordinate descent). Display only, and capped so a wrong detection can't
 // fold a finger. Returns one rotation per digit.
-// ws: shape weight per digit (shapeWeights), so the tips meet in the drawn shape.
+// ws: shape weight per digit (ringWeights), so the tips meet in the drawn shape.
 function contactFix(qs,pairs,hand,mx,ws=[]){
   const C=[[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0]];
   if(!pairs.length)return C;
@@ -1209,7 +1185,7 @@ function touchState(prev,probs){return probs.map((p,i)=>prev[i]?p>0.4:p>0.6);}
 // THIS session. That is the point: re-seating the glove shifts every reading by a few degrees,
 // and on synthetic data that offset alone was enough to hide a touch. A template recorded in
 // the session has the same offset as the live pose, so it cancels.
-// Classes: each thumb-finger pair (its ring, straight and near-miss holds: a near miss counts as
+// Classes: each thumb-finger pair (its ring and near-miss holds: a near miss counts as
 // a touch, DECISIONS 2026-11-16) and NONE (flat, fist, spread, flat check). See templateTouch.
 // The first 3 s of a hold are the hand settling. Everything after that is used: the first glove
 // run gated samples on stillness and threw away up to two thirds of steady holds, while the
@@ -1220,10 +1196,7 @@ const GUIDED_STAGES=[
   {kind:"move",text:"Fingers straight: slowly tilt and roll your whole hand"},
   {kind:"neg",label:"FIST",text:"Make a fist, thumb outside"},
   {kind:"neg",label:"SPREAD",text:"Spread all fingers wide, thumb out"},
-  ...TOUCH_FINGERS.flatMap(([pair,f])=>[
-    {kind:"touch",pairs:[pair],shape:"ring",text:`Touch thumb and ${f}, both bent, to make a ring`},
-    {kind:"touch",pairs:[pair],shape:"straight",text:`Touch thumb and ${f}, both as straight as you can`},
-  ]),
+  ...TOUCH_FINGERS.map(([pair,f])=>({kind:"touch",pairs:[pair],shape:"ring",text:`Touch thumb and ${f}, both bent, to make a ring`})),
   ...TOUCH_FINGERS.map(([pair,f])=>({kind:"neg",pairs:[pair],label:"NEAR"+pair,text:`Almost touch thumb and ${f}: leave a 1 cm gap`})),
   // The rock pose (thumb on middle and ring) was removed 2026-12-16: on the glove its two-pair
   // anchor bent the 3D ring finger the wrong way (user-observed). Detection of two-pair

@@ -19,11 +19,13 @@ const grab = re => { const m = script.match(re); if (!m) { console.error("FAIL: 
 const src = [grab(/const FINGER_ANCHORS=\{[\s\S]*?\n\};/), grab(/const THUMB_BASE_FRAC=[^\n]*/),
   grab(/\/\/ ===== hand kinematics =====[\s\S]*?\/\/ ===== end hand kinematics =====/),
   grab(/\/\/ ===== touch detection =====[\s\S]*?\/\/ ===== end touch detection =====/)].join("\n");
-const names = "handDefault,digitTip,contactFix,rollFromFist,unrollQs,buildWarp,thumbWarp,warpHand,makeTemplate,finishTemplates,templateTouch,replayCheck,PAIR_FINGER";
+const names = "handDefault,digitTip,contactFix,rollFromFist,unrollQs,buildWarp,thumbWarp,warpHand,makeTemplate,finishTemplates,templateTouch,replayCheck,PAIR_FINGER,ringWeights";
 const L = new Function(src + `\nreturn {${names}};`)();
-const { handDefault, digitTip, contactFix, rollFromFist, unrollQs, buildWarp, thumbWarp, warpHand, makeTemplate, finishTemplates, templateTouch, replayCheck, PAIR_FINGER } = L;
+const { handDefault, digitTip, contactFix, rollFromFist, unrollQs, buildWarp, thumbWarp, warpHand, makeTemplate, finishTemplates, templateTouch, replayCheck, PAIR_FINGER, ringWeights } = L;
 
 const cal = JSON.parse(readFileSync(join(here, "..", "10-touch-detection", "calibration_2026-11-07.json"), "utf8"));
+// Guided calibration keeps ring touches only (DECISIONS 2026-12-16): drop the straight holds of this older export.
+cal.stages = cal.stages.filter(s => !/ straight$/.test(s.name));
 let failed = 0;
 const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL ") + msg); if (!ok) failed++; };
 const MX = -1, hand = handDefault();
@@ -65,15 +67,15 @@ check(deg[1] < deg[4], "roll grows from index to pinky, as the T5 gyro fit found
 const all = build(s => s.rows);
 const warp = buildWarp(all.templates, all.negs, hand, MX, rolls);
 const gapOf = (t, hnd, C) => mean(t.pairs.map(p => {
-  const qs = unrollQs(t.q, rolls), f = PAIR_FINGER[p];
-  return dist(digitTip(0, qs[0], hnd, MX, C ? C[0] : undefined), digitTip(f, qs[f], hnd, MX, C ? C[f] : undefined));
+  const qs = unrollQs(t.q, rolls), f = PAIR_FINGER[p], ws = ringWeights(t.pairs);
+  return dist(digitTip(0, qs[0], hnd, MX, C ? C[0] : undefined, ws[0]), digitTip(f, qs[f], hnd, MX, C ? C[f] : undefined, ws[f]));
 }));
 const touchT = all.templates.filter(t => t.q);   // near-miss and NONE references carry no quaternions
 const before = touchT.map(t => gapOf(t, hand));
 const warped = touchT.map(t => gapOf(t, warpHand(hand, thumbWarp(warp, t.mean), MX)));
 const drawn = touchT.map(t => {
   const hw = warpHand(hand, thumbWarp(warp, t.mean), MX);
-  return gapOf(t, hw, contactFix(unrollQs(t.q, rolls), t.pairs, hw, MX));
+  return gapOf(t, hw, contactFix(unrollQs(t.q, rolls), t.pairs, hw, MX, ringWeights(t.pairs)));
 });
 console.log(`     mean tip gap on real holds: ${mean(before).toFixed(2)} default, ${mean(warped).toFixed(2)} warped, ${mean(drawn).toFixed(3)} drawn`);
 check(mean(warped) < 0.35, `learned thumb movement closes most of it (mean ${mean(warped).toFixed(2)}, limit 0.35)`);
