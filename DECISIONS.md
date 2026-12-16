@@ -8,6 +8,7 @@ For what happened session by session, see [DOCUMENTATION.md](DOCUMENTATION.md). 
 
 | Date | Decision | Area |
 |---|---|---|
+| 2026-12-16 | [Start data collection with five gestures (A B L V Y)](#2026-12-16--start-data-collection-with-five-gestures-a-b-l-v-y) | Data |
 | 2026-12-16 | [Guided calibration: ring touches only](#2026-12-16--guided-calibration-ring-touches-only) | Touch detection |
 | 2026-12-16 | [Park touch detection, gestures by which fingers are up](#2026-12-16--park-touch-detection-gestures-by-which-fingers-are-up) | Data |
 | open | [Thumb-aware ML features](#open-thumb-aware-ml-features) | Data |
@@ -113,6 +114,13 @@ For what happened session by session, see [DOCUMENTATION.md](DOCUMENTATION.md). 
 ```
 
 ---
+
+## 2026-12-16 | Start data collection with five gestures (A B L V Y)
+
+**Options:** (a) `STARTER`, ten classes (A B C D I L V W Y REST), 100 reps per session. (b) A smaller first set of five clearly different shapes.
+**Choice:** (b), as the new batch set `FIVE` = A, B, L, V, Y. 10 rounds x 5 classes = 50 reps per session.
+**Why:** The first leave-one-session-out number comes sooner, and a session is about half as long, so there is less drift and fatigue inside it. These five shapes differ a lot, so a bad score points at the glove or the pipeline, not at look-alike letters.
+**Cost:** C, D, I, W and REST come later (`STARTER` is still there). REST or "unknown" is not trained yet, so the classifier will always name one of five letters. 50 reps per session is a thin base for a first model.
 
 ## Open decisions
 

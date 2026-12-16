@@ -62,7 +62,7 @@ The 163° is read off the dashboard by eye. The after run is video only, so it i
 
 <table>
 <tr>
-<td width="50%"><img src="docs/media/dashboard-current.png" alt="The current dashboard: 3D hand, six sensor panels, capture controls"><br><sub><b>Now.</b> Live 3D hand, six sensor panels, 50 Hz, health readout, calibration and labelled batch capture.</sub></td>
+<td width="50%"><img src="docs/media/dashboard-after-2026-12-16.png" alt="The current dashboard: 3D hand, three steps, letter grid, advanced section closed"><br><sub><b>Now.</b> Live 3D hand and three steps for a data session: calibrate, noise check, capture. Sensor panels and tuning sit under Advanced.</sub></td>
 <td width="50%"><img src="docs/media/dashboard-before.png" alt="The first version of the dashboard"><br><sub><b>Before.</b> The first version, before the rebuild around self-calibration.</sub></td>
 </tr>
 </table>

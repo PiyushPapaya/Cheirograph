@@ -11,226 +11,188 @@
 
 <style>
   /* ==========================================================================
-     Gestura dashboard — monochrome drafting-sheet style.
-     Rules of the house:
-       - black ground, white linework, greys for hierarchy. NO hue anywhere.
-       - 1px hairlines. No radius, no shadow, no blur, no gradient.
-       - one typeface (mono). Numbers are tabular so they never jitter.
-       - state is never carried by colour alone: every state has a glyph + word,
-         and the three axes are told apart by LINE STYLE (solid / dashed / dotted).
-     The tokens below are the single source of truth: the canvas traces and the
-     three.js scene read them back through getComputedStyle (see THEME in the JS).
+     Gestura dashboard. Calm dark neutral palette, one accent, plain sans text.
+     Type scale: 13 (body, small), 15 (step titles, buttons), 20 (headline, prompt).
+     Monospace is for numbers only. State is never colour alone: every state has a word.
+     The tokens are the single source of truth: the canvas traces and the three.js scene
+     read them back through getComputedStyle (see THEME in the JS).
      ========================================================================== */
   :root{
-    --bg:#000; --ink:#fff; --ink-2:#b4b4b4; --ink-3:#8a8a8a;   /* #8a8a8a on #000 = 5.9:1, passes AA */
-    --line:#2a2a2a; --line-2:#4a4a4a;
+    --bg:#14161a; --panel:#1b1e23; --ink:#eceae6; --ink-2:#b9b8b3; --ink-3:#8e8d89;   /* #8e8d89 on #14161a = 5.4:1, passes AA */
+    --line:#2a2d33; --line-2:#444850; --accent:#6cc5b0;
     --font:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   }
   *{box-sizing:border-box}
   html,body{margin:0}
-  body{
-    background:var(--bg); color:var(--ink); font-family:var(--font); font-size:12px; line-height:1.4;
-    -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums;
-    height:100vh; display:flex; flex-direction:column; overflow:hidden;
-  }
-  b{font-weight:700}
-  .mono{font-family:var(--font)}
-  .caps{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:13px;line-height:1.5;
+    -webkit-font-smoothing:antialiased}
+  b{font-weight:600}
+  .mono{font-family:var(--font);font-variant-numeric:tabular-nums}
+  .page{max-width:880px;margin:0 auto;padding:20px 20px 72px;display:flex;flex-direction:column;gap:20px}
+  h2{margin:0;font-size:15px;font-weight:600}
 
-  /* ---------- header / title block ---------- */
-  header{display:flex;align-items:stretch;flex:none;border-bottom:1px solid var(--ink);flex-wrap:wrap}
-  .titleblock{display:flex;align-items:stretch;border-right:1px solid var(--ink)}
-  .tb-name{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:12px 20px}
-  .tb-name b{font-size:16px;letter-spacing:.28em}
-  .tb-name span{font-size:10px;letter-spacing:.18em;color:var(--ink-3)}
-  .tb-meta{display:flex;border-left:1px solid var(--line)}
-  .tb-meta div{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 16px;
-    border-right:1px solid var(--line);font-size:11px}
-  .tb-meta div:last-child{border-right:0}
-  .tb-meta i{font-style:normal;font-size:9px;letter-spacing:.16em;color:var(--ink-3)}
-  .conn-state{display:flex;align-items:center;gap:10px;padding:0 20px;min-width:200px}
-  .status{font-size:11px;color:var(--ink-2);letter-spacing:.04em}
-  .fwbanner{display:none;margin:6px 0;padding:8px 12px;border:1px solid #e5484d;color:#e5484d;font-size:12px;letter-spacing:.06em}
+  /* ---------- top line: brand, connect, link status ---------- */
+  header{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
+  .brand{font-size:20px;font-weight:600;margin-right:4px}
+  .linkline{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;color:var(--ink-2)}
+  .status{color:var(--ink)}
+  .linkline .mono{color:var(--ink)}
+  .warnv{background:var(--ink);color:var(--bg)!important;padding:0 6px;border-radius:3px}   /* inverted block = alert */
+  .fwbanner{display:none;padding:10px 14px;border:1px solid #e5484d;border-radius:6px;color:#f2a1a4;font-size:13px}
   .fwbanner.show{display:block}
-  /* status glyph: hollow ring = idle, filled disc = streaming, diamond = error */
   .dot{width:10px;height:10px;border-radius:50%;border:1px solid var(--ink-3);flex:none}
-  .dot.on{background:var(--ink);border-color:var(--ink);animation:blink 1.8s ease-in-out infinite}
-  .dot.err{border-radius:0;transform:rotate(45deg);background:var(--ink);border-color:var(--ink);animation:none}
-  @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
-  .spacer{flex:1}
+  .dot.on{background:var(--accent);border-color:var(--accent)}
+  .dot.err{border-radius:0;transform:rotate(45deg);background:var(--ink);border-color:var(--ink)}
 
-  /* telemetry = a ruled strip: tiny caps key over a tabular value */
-  .telem{display:flex;align-items:stretch;margin-left:auto;border-left:1px solid var(--line)}
-  .telem>div{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 16px;
-    min-width:84px;border-right:1px solid var(--line)}
-  .telem .k{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
-  .telem .v{font-size:14px;color:var(--ink)}
-  .telem .v.warnv{background:var(--ink);color:var(--bg);padding:0 4px;margin:0 -4px;width:max-content}  /* inverted block = alert */
-  .telem .v.hl{background:var(--ink);color:var(--bg);padding:0 4px;margin:0 -4px;width:max-content}
-  header>#conn{align-self:center;margin:0 20px}
-
-  /* ---------- buttons / inputs: outlined rectangles, invert on hover ---------- */
-  button{font-family:inherit;font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;
-    color:var(--ink);background:transparent;border:1px solid var(--ink);border-radius:0;
-    min-height:34px;padding:0 14px;cursor:pointer}
-  button:hover:not(:disabled){background:var(--ink);color:var(--bg)}
-  button:active:not(:disabled){background:var(--ink-2);color:var(--bg)}
-  button.primary{background:var(--ink);color:var(--bg)}
-  button.primary:hover:not(:disabled){background:var(--bg);color:var(--ink)}
-  button.active{background:var(--ink);color:var(--bg)}
-  button:disabled{color:var(--ink-3);border-color:var(--line-2);cursor:not-allowed}
-  button.rec.active::first-letter{animation:blink 1s steps(2,jump-none) infinite}
-  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  /* ---------- buttons / inputs ---------- */
+  button{font-family:inherit;font-size:13px;font-weight:500;color:var(--ink);background:transparent;
+    border:1px solid var(--line-2);border-radius:6px;min-height:36px;padding:0 14px;cursor:pointer}
+  button:hover:not(:disabled){border-color:var(--ink)}
+  button:active:not(:disabled){background:var(--line)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#0c1512}
+  button.primary:hover:not(:disabled){background:var(--ink);border-color:var(--ink)}
+  button.active{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  button:disabled{color:var(--ink-3);border-color:var(--line);cursor:not-allowed}
+  button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   @media (pointer:coarse){button{min-height:44px}}
-
-  input[type=range]{width:96px;accent-color:#fff;background:transparent}
-  input[type=text]{font-family:inherit;font-size:12px;color:var(--ink);background:transparent;
-    border:1px solid var(--ink);border-radius:0;height:34px;padding:0 8px;width:64px;text-transform:uppercase}
-  select{font-family:inherit;font-size:11px;color:var(--ink);background:var(--bg);
-    border:1px solid var(--ink);border-radius:0;height:34px;padding:0 8px;cursor:pointer;max-width:230px}
-  .seg{display:flex;border:1px solid var(--ink)}
-  .seg button{border:0;border-right:1px solid var(--ink);min-height:32px}
+  input[type=range]{width:96px;accent-color:var(--accent);background:transparent}
+  input[type=text],input[type=number]{font-family:var(--font);font-size:13px;color:var(--ink);background:transparent;
+    border:1px solid var(--line-2);border-radius:6px;height:36px;padding:0 8px;width:64px}
+  select{font-family:inherit;font-size:13px;color:var(--ink);background:var(--panel);
+    border:1px solid var(--line-2);border-radius:6px;height:36px;padding:0 8px;cursor:pointer;max-width:230px}
+  .seg{display:flex;border:1px solid var(--line-2);border-radius:6px;overflow:hidden}
+  .seg button{border:0;border-radius:0;border-right:1px solid var(--line-2);min-height:34px}
   .seg button:last-child{border-right:0}
   .seg button.on{background:var(--ink);color:var(--bg)}
-  .seg button.on:hover:not(:disabled){background:var(--ink-2)}
+  .ctrl{display:flex;align-items:center;gap:8px;color:var(--ink-2)}
+  .ctrlnote{flex-basis:100%;color:var(--ink-3)}
+  .btnrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+  .muted{color:var(--ink-3)}
 
-  /* ---------- sheet layout ---------- */
-  main{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:0}
-  .stage{display:flex;flex-direction:column;min-height:0;min-width:0;border-right:1px solid var(--ink)}
-  .side{display:flex;flex-direction:column;min-height:0;min-width:0}
-  .sechead{display:flex;align-items:baseline;gap:12px;flex:none;padding:8px 20px;border-bottom:1px solid var(--line);
-    font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
-  .sechead b{color:var(--ink);font-weight:700}
-  .sechead span{margin-left:auto}
-
-  /* ---------- 3D viewport ---------- */
-  .viewport{position:relative;flex:1;min-height:260px;overflow:hidden}
+  /* ---------- 3D view ---------- */
+  .viewport{position:relative;height:300px;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
   #gl{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
   #gl:active{cursor:grabbing}
-  .crop{position:absolute;width:14px;height:14px;pointer-events:none;border:0 solid var(--ink);z-index:1}
-  .crop.tl{top:10px;left:10px;border-width:1px 0 0 1px}
-  .crop.tr{top:10px;right:10px;border-width:1px 1px 0 0}
-  .crop.bl{bottom:10px;left:10px;border-width:0 0 1px 1px}
-  .crop.br{bottom:10px;right:10px;border-width:0 1px 1px 0}
-  .hint{position:absolute;bottom:20px;right:30px;color:var(--ink-3);font-size:10px;letter-spacing:.12em;
-    text-transform:uppercase;pointer-events:none}
-  #triad{position:absolute;bottom:24px;left:28px;width:64px;height:64px;pointer-events:none}
+  .hint{position:absolute;bottom:10px;right:14px;color:var(--ink-3);pointer-events:none}
+  #triad{position:absolute;bottom:10px;left:12px;width:64px;height:64px;pointer-events:none}
 
-  /* ---------- controls: three ruled groups ---------- */
-  .controls{flex:none;border-top:1px solid var(--ink)}
-  .grp{display:grid;grid-template-columns:96px 1fr;border-bottom:1px solid var(--line)}
-  .grp:last-child{border-bottom:0}
-  .glabel{padding:14px 0 0 20px;border-right:1px solid var(--line);font-size:10px;letter-spacing:.16em;
-    text-transform:uppercase;color:var(--ink-3)}
-  .gbody{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:10px 16px}
-  .ctrl{display:flex;align-items:center;gap:8px;color:var(--ink-2);font-size:11px;letter-spacing:.04em}
-  .batchcount{font-size:11px;color:var(--ink-2);white-space:nowrap}
-  .ctrlnote{flex-basis:100%;font-size:10px;color:var(--ink-3);letter-spacing:.04em}
+  /* ---------- the three steps ---------- */
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+  .step{display:grid;grid-template-columns:36px minmax(0,1fr);gap:0 14px;padding:16px 18px;
+    border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+  .num{width:28px;height:28px;border-radius:50%;border:1px solid var(--accent);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+  .sb{display:flex;flex-direction:column;gap:10px;min-width:0}
+  .sb p{margin:0;color:var(--ink-2)}
+  .result{color:var(--ink-3)}
+  .result[data-level="go"]{color:var(--ink);font-weight:600}
+  .result[data-level="nogo"]{color:var(--ink);font-weight:600;text-decoration:underline dashed}
+  .prompt{font-size:20px;font-weight:600;line-height:1.35;min-height:28px}
+  .prompt:empty::before{content:"The next letter shows here once the batch starts.";color:var(--ink-3);font-weight:400;font-size:15px}
+  .batchcount{color:var(--ink-2);white-space:nowrap}
 
-  /* ---------- overlays on the viewport ---------- */
-  .calbanner{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:8;background:rgba(0,0,0,.94)}
-  .calbanner.show{display:flex}
+  /* ---------- letter grid ---------- */
+  .gridsec{display:flex;flex-direction:column;gap:10px}
+  .batchgrid{display:flex;flex-wrap:wrap;gap:8px}
+  .batchgrid .cell{width:64px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    border:1px solid var(--line-2);border-radius:8px;line-height:1.2;gap:2px}
+  .batchgrid .cell[hidden]{display:none}
+  .batchgrid .cell span{font-size:15px;font-weight:600;color:var(--ink)}
+  .batchgrid .cell b{font-family:var(--font);font-size:13px;font-weight:400;color:var(--ink-2)}
+  .batchgrid .cell.done{background:var(--accent);border-color:var(--accent)}
+  .batchgrid .cell.done span,.batchgrid .cell.done b{color:#0c1512}
+  .batchgrid .cell.pose{width:118px}
+  .batchgrid .cell.pose span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+
+  /* ---------- overlays on the 3D view ---------- */
+  .calbanner,.noisepanel,.veil{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(20,22,26,.94)}
+  .calbanner{z-index:8}.noisepanel{z-index:9}.veil{display:flex;z-index:6}
+  .calbanner.show,.noisepanel.show{display:flex}
   .calbanner .c{text-align:center;width:min(380px,80%)}
-  .calbanner .big{font-size:clamp(56px,10vw,88px);font-weight:500;line-height:1}
-  .calbanner .lab{margin-top:14px;font-size:12px;letter-spacing:.16em;text-transform:uppercase}
-  .calbanner .sub{margin-top:6px;font-size:11px;color:var(--ink-3)}
-  .calbar{margin-top:18px;height:4px;border:1px solid var(--ink)}
-  .calbar i{display:block;height:100%;width:0;background:var(--ink)}
-
-  .batchhint{position:absolute;top:22px;right:30px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
-    display:none;z-index:2;background:var(--ink);color:var(--bg);padding:3px 8px}
+  .calbanner .big{font-family:var(--font);font-size:72px;font-weight:500;line-height:1}
+  .calbanner .lab{margin-top:12px;font-size:15px}
+  .calbanner .sub{margin-top:6px;color:var(--ink-3)}
+  .calbar{margin-top:16px;height:6px;border:1px solid var(--line-2);border-radius:3px;overflow:hidden}
+  .calbar i{display:block;height:100%;width:0;background:var(--accent)}
+  .batchhint{position:absolute;top:12px;right:14px;display:none;z-index:2;background:var(--accent);color:#0c1512;
+    padding:4px 10px;border-radius:6px}
   .batchhint.show{display:block}
   .batchflash{position:absolute;inset:0;pointer-events:none;z-index:9;opacity:0;transition:opacity .18s;
-    display:flex;align-items:center;justify-content:center;font-size:20px;letter-spacing:.3em}
-  .batchflash.ok{opacity:1;transition:none;border:4px solid var(--ink)}
-  .batchflash.ok::after{content:"SAVED";background:var(--ink);color:var(--bg);padding:6px 14px}
-  .batchflash.bad{opacity:1;transition:none;border:4px dashed var(--ink)}
-  .batchflash.bad::after{content:"REJECTED — HOLD STILL";background:var(--bg);color:var(--ink);padding:6px 14px;border:1px solid var(--ink);font-size:14px;letter-spacing:.16em}
+    display:flex;align-items:center;justify-content:center;font-size:20px}
+  .batchflash.ok{opacity:1;transition:none;border:3px solid var(--accent)}
+  .batchflash.ok::after{content:"Saved";background:var(--accent);color:#0c1512;padding:6px 14px;border-radius:6px}
+  .batchflash.bad{opacity:1;transition:none;border:3px dashed var(--ink)}
+  .batchflash.bad::after{content:"Rejected, hold still";background:var(--bg);color:var(--ink);padding:6px 14px;border:1px solid var(--ink);border-radius:6px;font-size:15px}
+  .noisepanel .c{text-align:center;width:min(560px,90%)}
+  .noisepanel .c b{font-size:32px;font-weight:600;line-height:1;display:inline-block;
+    padding:6px 18px;margin-bottom:14px;border:1px solid var(--ink);border-radius:6px}
+  .noisepanel .c b.go{background:var(--accent);border-color:var(--accent);color:#0c1512}
+  .noisepanel .c b.nogo{border-style:dashed}
+  .noisepanel pre{text-align:left;white-space:pre-wrap;word-break:break-word;font-family:var(--font);
+    font-size:12px;color:var(--ink-2);border:1px solid var(--line-2);border-radius:6px;padding:12px 14px;max-height:200px;overflow:auto;margin:0 0 16px}
+  .veil .box{max-width:400px;padding:24px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel);margin:16px}
+  .veil h2{margin:0 0 10px}
+  .veil p{color:var(--ink-2);line-height:1.6;margin:0 0 18px}
+  .warn{margin-top:14px;color:var(--ink);line-height:1.5}
+  .warn:empty{display:none}
 
-  /* touch section: one bar per thumb-finger pair, then coach notes and coverage */
-  .touchpanel{flex:none;border-bottom:1px solid var(--ink)}
-  .tpbody{display:grid;gap:8px;padding:10px 20px 12px}
+  /* ---------- Advanced ---------- */
+  details.adv{border:1px solid var(--line);border-radius:8px}
+  details.adv>summary{cursor:pointer;padding:14px 18px;font-size:15px;font-weight:600;list-style-position:inside}
+  details.adv[open]>summary{border-bottom:1px solid var(--line)}
+  .advbody{display:flex;flex-direction:column;gap:22px;padding:18px}
+  .advgrp{display:flex;flex-direction:column;gap:10px}
+  .advgrp>h3{margin:0;font-size:13px;font-weight:600;color:var(--ink-2)}
+  .advrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+  .telem{display:flex;flex-wrap:wrap;gap:6px 24px;color:var(--ink-3)}
+  .telem .mono{color:var(--ink)}
+
+  /* touch: one bar per thumb-finger pair, then coach notes */
+  .tpbody{display:grid;gap:8px}
   .touchbars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px}
-  .tm{display:grid;grid-template-columns:88px minmax(0,1fr) 78px;align-items:center;gap:8px;font-size:11px;color:var(--ink-3)}
-  .tm i{display:block;height:6px;border:1px solid var(--line-2)}
+  .tm{display:grid;grid-template-columns:88px minmax(0,1fr) 78px;align-items:center;gap:8px;color:var(--ink-3)}
+  .tm i{display:block;height:6px;border:1px solid var(--line-2);border-radius:3px;overflow:hidden}
   .tm u{display:block;height:100%;width:0;background:var(--ink-3);text-decoration:none}
-  .tm b{font-weight:500;text-align:right}
+  .tm b{font-weight:400;text-align:right;font-family:var(--font)}
   .tm.on{color:var(--ink)}
-  .tm.on u{background:var(--ink)}
-  .tpstate{font-size:11px;letter-spacing:.06em;line-height:1.45;padding:5px 8px;border:1px solid var(--line-2);color:var(--ink-2)}
-  .tpstate[data-level="ok"]{border-color:var(--ink);color:var(--ink)}
+  .tm.on u{background:var(--accent)}
+  .tpstate{line-height:1.45;padding:6px 10px;border:1px solid var(--line-2);border-radius:6px;color:var(--ink-2)}
+  .tpstate[data-level="ok"]{border-color:var(--accent);color:var(--ink)}
   .tpstate[data-level="run"]{border-style:dashed;border-color:var(--ink);color:var(--ink)}
-  .tpstate[data-level="warn"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}   /* inverted block = alert, as elsewhere */
-  .tpnote{font-size:11px;line-height:1.5;color:var(--ink-2);white-space:pre-line}
+  .tpstate[data-level="warn"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .tpnote{line-height:1.5;color:var(--ink-2);white-space:pre-line}
   .tpnote:empty{display:none}
   @media (max-width:560px){.touchbars{grid-template-columns:1fr}}
 
-  /* per-label coverage grid: hollow cell until the goal is reached, then filled */
-  .batchgrid{display:none;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px}
-  .batchgrid.show{display:grid}
-  .batchgrid .cell{height:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    border:1px solid var(--line-2);line-height:1;gap:3px}
-  .batchgrid .cell span{font-size:9px;color:var(--ink-3)}
-  .batchgrid .cell b{font-size:9px;font-weight:500;color:var(--ink-2)}
-  .batchgrid .cell.done{background:var(--ink);border-color:var(--ink)}
-  .batchgrid .cell.done span,.batchgrid .cell.done b{color:var(--bg)}
-  .batchgrid .cell.pose{grid-column:span 3;min-width:0}   /* pose names are longer than one letter */
-  .batchgrid .cell.pose span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-  .noisepanel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:9;background:rgba(0,0,0,.94)}
-  .noisepanel.show{display:flex}
-  .noisepanel .c{text-align:center;width:min(560px,90%)}
-  .noisepanel .c b{font-size:clamp(32px,6vw,44px);font-weight:500;line-height:1;display:inline-block;
-    padding:6px 18px;margin-bottom:14px;border:1px solid var(--ink)}
-  .noisepanel .c b.go{background:var(--ink);color:var(--bg)}
-  .noisepanel .c b.nogo{background:var(--bg);color:var(--ink);border-style:dashed}
-  .noisepanel pre{text-align:left;white-space:pre-wrap;word-break:break-word;font-family:inherit;
-    font-size:11px;color:var(--ink-2);border:1px solid var(--line-2);padding:12px 14px;max-height:40vh;overflow:auto;margin:0 0 16px}
-
-  .veil{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.9);z-index:6}
-  .veil .box{max-width:400px;padding:28px;border:1px solid var(--ink);background:var(--bg);margin:16px}
-  .veil h2{font-weight:500;font-size:14px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 12px}
-  .veil p{color:var(--ink-2);font-size:12px;line-height:1.6;margin:0 0 20px}
-  .warn{margin-top:16px;font-size:11px;color:var(--ink);line-height:1.5}
-  .warn:empty{display:none}
-
-  /* ---------- sensor plates ---------- */
-  /* grid-auto-rows:max-content is load-bearing: S0 spans every column, so the implicit
-     rows are uneven; without it the grid stretches each row to an equal share of the
-     panel height, which is SHORTER than a plate's content and clips the trace and
-     roll/pitch/yaw. max-content lets each row take its natural height and the panel scroll. */
-  .cards{flex:1;min-height:0;overflow-y:auto;padding:16px;display:grid;grid-template-columns:1fr 1fr;
-    grid-auto-rows:max-content;gap:12px;align-content:start}
-  .cards::-webkit-scrollbar{width:8px}.cards::-webkit-scrollbar-thumb{background:var(--line-2)}
-  .card{position:relative;border:1px solid var(--ink-3);padding:12px 12px 14px}
+  /* sensor plates */
+  .cards{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;gap:12px;align-content:start}
+  .card{position:relative;border:1px solid var(--line-2);border-radius:8px;padding:12px 12px 14px}
   #card0{grid-column:1 / -1}
-  .card.dead{border-color:var(--line-2)}
+  .card.dead{border-color:var(--line)}
   .card.dead .core{opacity:.4}
-  .card.bad{border:3px double var(--ink);padding:10px 10px 12px}   /* double rule = fault; readable without colour */
-  .card.live{border-color:var(--ink)}
+  .card.bad{border:2px double var(--ink);padding:11px 11px 13px}   /* double rule = fault; readable without colour */
+  .card.live{border-color:var(--ink-3)}
   .chead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:10px}
-  .cid{font-size:10px;color:var(--ink-3);border:1px solid var(--line-2);padding:0 4px}
-  .cname{font-weight:700;font-size:12px;letter-spacing:.16em}
-  /* the flag text ("bias 52°/s · bad gyro") is long: give it its own full-width line under
-     the header instead of letting it squeeze the plate title into a tall column */
-  .chead .cflag{order:3;flex-basis:100%;font-size:10px;color:var(--ink);letter-spacing:.04em;
-    border-top:1px solid var(--line-2);padding-top:4px}
+  .cid{font-size:12px;color:var(--ink-3);border:1px solid var(--line-2);border-radius:4px;padding:0 4px}
+  .cname{font-weight:600;font-size:13px}
+  .chead .cflag{order:3;flex-basis:100%;font-size:12px;color:var(--ink);border-top:1px solid var(--line-2);padding-top:4px}
   .chead .cflag:empty{display:none}
-  .blabel .cflag{font-size:10px;color:var(--ink);letter-spacing:.06em;text-transform:none}
+  .blabel .cflag{font-size:12px;color:var(--ink)}
   .blabel .mag,.blabel .cflag{white-space:nowrap}
-  .cled{margin-left:auto;font-size:10px;letter-spacing:.14em;color:var(--ink-3);white-space:nowrap}
-  .cled::before{content:"○ NO DATA"}
+  .cled{margin-left:auto;font-size:12px;color:var(--ink-3);white-space:nowrap}
+  .cled::before{content:"○ no data"}
   .card.live .cled{color:var(--ink)}
-  .card.live .cled::before{content:"● LIVE"}
-  .card.flag .cled::before{content:"▲ CHECK"}
-  .card.bad .cled::before{content:"▲ FAULT"}
+  .card.live .cled::before{content:"● live"}
+  .card.flag .cled::before{content:"▲ check"}
+  .card.bad .cled::before{content:"▲ fault"}
   .card.bad .cled,.card.flag .cled{color:var(--ink)}
-  .blabel{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin:9px 0 5px;display:flex;justify-content:space-between}
-  .blabel .mag{color:var(--ink-2)}
+  .blabel{font-size:12px;color:var(--ink-3);margin:9px 0 5px;display:flex;justify-content:space-between}
+  .blabel .mag{color:var(--ink-2);font-family:var(--font)}
   .row{display:grid;grid-template-columns:14px 1fr 54px;align-items:center;gap:7px;height:16px}
-  .axl{font-size:10px;font-weight:700;text-align:center}
-  /* bar = a 1px-ruled channel with a centre tick, filled from the middle. The fill
-     pattern encodes the axis: X solid, Y hatched, Z dotted — same grammar as the traces. */
+  .axl{font-size:12px;font-weight:600;text-align:center}
+  /* bar = a ruled channel with a centre tick, filled from the middle. The fill
+     pattern encodes the axis: X solid, Y hatched, Z dotted, same grammar as the traces. */
   .bar{position:relative;height:6px;border:1px solid var(--line-2);overflow:hidden}
   .bar::after{content:"";position:absolute;left:50%;top:-1px;bottom:-1px;width:1px;background:var(--ink-3)}
   .bar.curl::after{display:none}
@@ -238,178 +200,200 @@
   .bar.y i{background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 5px)}
   .bar.z i{background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 3px)}
   .bar.curl i{left:0}
-  .val{font-size:11px;text-align:right;color:var(--ink)}
+  .val{font-family:var(--font);font-size:12px;text-align:right;color:var(--ink)}
   .tracewrap{position:relative;margin-top:11px}
   canvas.trace{width:100%;height:52px;display:block;border:1px solid var(--line-2)}
-  .tkey{position:absolute;right:4px;top:2px;font-size:8px;letter-spacing:.06em;color:var(--ink-3);pointer-events:none}
-  .rpy{display:flex;gap:16px;margin-top:11px;padding-top:9px;border-top:1px solid var(--line)}
-  .rpy div{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
-  .rpy b{display:block;font-size:13px;font-weight:500;margin-top:3px;color:var(--ink);letter-spacing:0}
-
-  /* key plate: documents the encoding, and fills the empty slot after the 5 fingers */
+  .tkey{position:absolute;right:4px;top:2px;font-size:12px;color:var(--ink-3);pointer-events:none}
+  .rpy{display:flex;gap:16px;margin-top:11px;padding-top:9px;border-top:1px solid var(--line);color:var(--ink-3);font-size:12px}
+  .rpy b{display:block;font-family:var(--font);font-size:13px;font-weight:500;margin-top:2px;color:var(--ink)}
   .card.legend{border-style:dashed;border-color:var(--line-2)}
-  .card.legend h3{margin:0 0 10px;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
-  .card.legend dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:10px;color:var(--ink-2)}
+  .card.legend h3{margin:0 0 10px;font-size:13px;font-weight:600}
+  .card.legend dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:12px;color:var(--ink-2)}
   .card.legend dt{color:var(--ink);white-space:nowrap}
   .card.legend dd{margin:0}
   .card.legend svg{display:block}
-
-  @media (min-width:1360px){.cards{grid-template-columns:repeat(3,1fr)}}
-  @media (max-width:900px){
-    body{height:auto;min-height:100vh;overflow:auto}
-    main{grid-template-columns:1fr;flex:none}
-    .stage{border-right:0;border-bottom:1px solid var(--ink)}
-    .viewport{flex:none;height:56vh;min-height:300px}
-    .cards{overflow:visible;flex:none}
-    .telem{margin-left:0;width:100%;border-left:0;border-top:1px solid var(--line);overflow-x:auto}
-    .telem>div{flex:1;min-width:76px;padding:6px 12px}
-    .titleblock{border-right:0;width:100%}
-    .tb-meta{display:none}
-    .conn-state{flex:1;padding:10px 20px}
-    .grp{grid-template-columns:1fr}
-    .glabel{border-right:0;padding:10px 20px 0}
-    .batchgrid{grid-template-columns:repeat(6,minmax(0,1fr))}
-  }
-  @media (max-width:560px){
-    .cards{grid-template-columns:1fr}
-    header>#conn{flex:1 1 100%;margin:0;border-width:1px 0 0;min-height:48px}   /* full-width bar under the telemetry */
-    .sechead span{display:none}   /* the frame caption doesn't fit; the key plate and triad still say it */
-  }
-  @media (prefers-reduced-motion:reduce){
-    *{animation:none!important;transition:none!important}
-  }
+  @media (min-width:900px){.cards{grid-template-columns:repeat(3,1fr)}}
+  @media (max-width:560px){.cards{grid-template-columns:1fr}.viewport{height:280px}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="page">
 
 <header>
-  <div class="titleblock">
-    <div class="tb-name"><b>GESTURA</b><span>6-IMU LIVE</span></div>
-    <div class="tb-meta">
-      <div><i>SENSORS</i>6 × IMU</div>
-      <div><i>HAND</i>LEFT</div>
-      <div><i>LINK</i>BLE · NUS</div>
-    </div>
-  </div>
-  <div class="conn-state"><span class="dot" id="dot"></span><span class="status" id="status" role="status" aria-live="polite">not connected</span></div>
-  <div class="fwbanner" id="fwbanner" role="alert"></div>
-  <div class="telem">
-    <div><div class="k">gesture</div><div class="v mono" id="gest">—</div></div>
-    <div><div class="k">rate</div><div class="v mono"><span id="thz">0</span> Hz</div></div>
-    <div><div class="k">throughput</div><div class="v mono"><span id="tkb">0.0</span> KB/s</div></div>
-    <div><div class="k">loss</div><div class="v mono" id="tlossv"><span id="tloss">0.0</span>%</div></div>
-    <div><div class="k">bad frames</div><div class="v mono" id="tbadv"><span id="tbad">0</span></div></div>
-    <div><div class="k">health</div><div class="v mono" id="thealth" title="Self-healing status. OK = 40+ Hz and every sensor trusted. 'zero?' lists sensors that clipped or dropped a frame since their last zero: lay the hand flat and still for a second and auto re-zero fixes it. 're-zero' = it is doing that now.">—</div></div>
-  </div>
+  <span class="brand">Gestura</span>
   <button class="primary" id="conn">Connect</button>
+  <div class="linkline">
+    <span class="dot" id="dot"></span><span class="status" id="status" role="status" aria-live="polite">not connected</span>
+    <span><span class="mono" id="thz">0</span> Hz</span>
+    <span>lost <span class="mono" id="tlossv"><span id="tloss">0.0</span>%</span></span>
+    <span>health <span class="mono" id="thealth" title="Self-healing status. OK = 40+ Hz and every sensor trusted. 'zero?' lists sensors that clipped or dropped a frame since their last zero: lay the hand flat and still for a second and auto re-zero fixes it. 're-zero' = it is doing that now.">—</span></span>
+  </div>
 </header>
+<div class="fwbanner" id="fwbanner" role="alert"></div>
 
-<main>
-  <section class="stage" aria-label="Stage">
-    <div class="sechead"><b>01</b> Stage <span>frame: +X right · +Y up · +Z fingertips</span></div>
-    <div class="viewport">
-      <canvas id="gl" aria-label="3D hand model, drag to orbit"></canvas>
-      <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
-      <canvas id="triad" width="128" height="128" aria-hidden="true"></canvas>
-      <div class="hint">orbit: drag · zoom: wheel / pinch</div>
+<section class="viewport" aria-label="3D hand">
+  <canvas id="gl" aria-label="3D hand model, drag to orbit"></canvas>
+  <canvas id="triad" width="128" height="128" aria-hidden="true"></canvas>
+  <div class="hint">drag to orbit, wheel to zoom</div>
 
-      <div class="batchhint" id="batchhint">■ armed — hold the pose, press <b>Space</b> to save · <b>Esc</b> to stop</div>
-      <div class="batchflash" id="batchflash"></div>
+  <div class="batchhint" id="batchhint">Armed. Hold the pose and press <b>Space</b> to save. <b>Esc</b> stops.</div>
+  <div class="batchflash" id="batchflash"></div>
 
-      <div class="calbanner" id="calbanner">
-        <div class="c">
-          <div class="big" id="calcount">20</div>
-          <div class="lab" id="callab" aria-live="polite">Hold your hand flat &amp; still</div>
-          <div class="sub" id="calsub">hand in the air, palm down, fingers straight and together, elbow on the table: hold still</div>
-          <div class="calbar"><i id="calfill"></i></div>
-        </div>
+  <div class="calbanner" id="calbanner">
+    <div class="c">
+      <div class="big" id="calcount">20</div>
+      <div class="lab" id="callab" aria-live="polite">Hold your hand flat and still</div>
+      <div class="sub" id="calsub">hand in the air, palm down, fingers straight and together, elbow on the table: hold still</div>
+      <div class="calbar"><i id="calfill"></i></div>
+    </div>
+  </div>
+
+  <div class="noisepanel" id="noisePanel">
+    <div class="c">
+      <b>—</b>
+      <pre></pre>
+      <button id="noiseClose">Close</button>
+    </div>
+  </div>
+
+  <div class="veil" id="veil">
+    <div class="box">
+      <h2>Connect the glove</h2>
+      <p>Switch the glove on and press Connect. Chrome or Edge on desktop is needed for Bluetooth.</p>
+      <button class="primary" id="conn2">Connect over Bluetooth</button>
+      <div class="warn" id="unsupported"></div>
+    </div>
+  </div>
+</section>
+
+<ol class="steps">
+  <li class="step">
+    <div class="num">1</div>
+    <div class="sb">
+      <h2>Calibrate</h2>
+      <p>Hand in the air, palm down, fingers straight and together, elbow on the table. Hold still for 20 s.</p>
+      <div class="btnrow"><button id="cal" disabled>Calibrate</button></div>
+    </div>
+  </li>
+  <li class="step">
+    <div class="num">2</div>
+    <div class="sb">
+      <h2>Noise check</h2>
+      <p>Keep the hand still. Press Record, wait 60 s, press Stop, then Check noise. Capture needs a GO.</p>
+      <div class="btnrow">
+        <button class="rec" id="rec" disabled>● Record</button>
+        <button id="noisecheck" disabled title="GO/NO-GO check on the current recorded buffer: stuck-frame and dropped-frame detection, per-sensor gyro bias and noise against the calibration thresholds, and a 50 s minimum-duration guard.">Check noise</button>
+        <span class="result" id="noiseResult" data-level="none">No result yet</span>
       </div>
-
-      <div class="noisepanel" id="noisePanel">
-        <div class="c">
-          <b>—</b>
-          <pre></pre>
-          <button id="noiseClose">Close</button>
-        </div>
+    </div>
+  </li>
+  <li class="step">
+    <div class="num">3</div>
+    <div class="sb">
+      <h2>Capture</h2>
+      <div class="btnrow">
+        <label class="ctrl" title="Phase 8 class set (protocol S05). Prompt mode walks 10 shuffled rounds over this set's classes.">Set <select id="batchSet" aria-label="Batch set"></select></label>
+        <label class="ctrl" title="Session number, 1 to 99. Goes into the file name and the meta line.">Session <input type="number" id="batchSession" min="1" max="99" value="1" style="width:4.5em" aria-label="Batch session number"></label>
+        <button id="batchToggle" disabled title="20 s calibration, then hold a pose and press Space to save each rep as a noise-reduced sample. Recalibrates for 5 s between reps to fight drift.">Start batch</button>
       </div>
+      <div class="prompt" id="batchPrompt" role="status"></div>
+      <p>Hold the pose still and press <b>Space</b> to capture a rep. <span class="batchcount" id="batchCount">0 reps captured</span></p>
+    </div>
+  </li>
+</ol>
 
-      <div class="veil" id="veil">
-        <div class="box">
-          <h2>Connect the glove</h2>
-          <p>Flash <b>11-firmware-watchdog</b> (v6; frames from v4 and v5 are refused because they do not say their gyro scale), watch the boot diagnostic on Serial at 115200 with the glove flat and still, then connect. Run <b>Calibrate (20&nbsp;s)</b> with the hand in the air, palm down, fingers straight and together, elbow on the table: hold still. That removes gyro bias so the fingers stop drifting.</p>
-          <button class="primary" id="conn2">Connect over Bluetooth</button>
-          <div class="warn" id="unsupported"></div>
-        </div>
+<section class="gridsec" aria-label="Reps per letter">
+  <h2>Reps per letter</h2>
+  <div class="batchgrid" id="batchgrid" title="Reps captured per label this session. A cell fills in once it reaches the coverage goal."></div>
+</section>
+
+<section class="gridsec" aria-label="Export">
+  <h2>Export</h2>
+  <div class="btnrow">
+    <button id="batchCsv" disabled>Export batch CSV</button>
+    <button id="newSession" title="Clears the reps in memory and the browser backup. Export first. Asks for a second click.">Start new session</button>
+  </div>
+</section>
+
+<details class="adv" id="advanced">
+  <summary>Advanced</summary>
+  <div class="advbody">
+
+    <div class="advgrp">
+      <h3>Link</h3>
+      <div class="telem">
+        <span>gesture <span class="mono" id="gest">—</span></span>
+        <span>throughput <span class="mono"><span id="tkb">0.0</span> KB/s</span></span>
+        <span>bad frames <span class="mono" id="tbadv"><span id="tbad">0</span></span></span>
+        <span>frame: +X right, +Y up, +Z fingertips</span>
       </div>
     </div>
 
-    <div class="controls">
-      <div class="sechead"><b>03</b> Capture</div>
-      <div class="grp">
-        <div class="glabel">Calibrate</div>
-        <div class="gbody">
-          <button id="cal" disabled>Calibrate · 20 s</button>
-          <button id="zero" disabled>Zero orient.</button>
-          <button id="guided" disabled title="A 20 s still hold, then 12 steps of about 15 s: hand turn, fist, spread, each finger to the thumb as a ring, near misses and a flat check. Teaches this session's touch poses. Click again or press Esc to stop.">Guided calibration</button>
-          <button id="selftest" disabled title="After guided calibration: asks for each touch and scores what the detector says.">Self-test</button>
-          <button id="calexport" disabled title="Download the whole run as JSON: raw frames, event log, holds, results and self-test. Works after a stopped or disconnected run too.">Export calibration</button>
-          <label class="ctrl" title="Lower = smoother but weaker gravity correction, so residual gyro bias drifts more over time, even sitting still. Higher = snappier and more drift-resistant, slightly noisier instant readings. The floor is 0.1 because lower values visibly drift within seconds even when perfectly still: that is the filter converging too slowly to trust the accelerometer, not noise.">smoothing <input type="range" id="beta" min="0.1" max="0.3" step="0.01" value="0.1"><span id="betav">0.10</span></label>
-        </div>
-      </div>
-      <div class="grp">
-        <div class="glabel">Display</div>
-        <div class="gbody">
-          <label class="ctrl" title="Which pitch sign means curling toward the palm is not measured yet. |pitch| counts either direction. Signed modes count one direction and read 0 for the other.">curl sign <select id="curlsign"></select></label>
-          <label class="ctrl" title="The glove is a LEFT hand, so the model is drawn as a left hand by default. Right mirrors the geometry (thumb on the other side, spread swings the other way).">model hand <select id="handmodel"></select></label>
-          <label class="ctrl" title="Load the JSON written by tools/train_touch.py. The GESTURE readout then lists which fingers touch the thumb. Once Guided calibration has run, its templates take over.">touch model <input type="file" id="touchModelFile" accept=".json,application/json" aria-label="Load touch model"></label>
-          <button id="resetAccOff" title="Forget the accel offsets the dashboard learned and saved in this browser. Back to the built-in values (only the pinky has one).">reset learned accel offsets</button>
-          <span class="ctrlnote">Curl one finger slowly: pick the curl sign where its % rises. Swing the thumb away from the index: pick the model hand where it moves away too. Display only, exports are unaffected.</span>
-        </div>
-      </div>
-      <div class="grp">
-        <div class="glabel">Record</div>
-        <div class="gbody">
-          <div class="seg" id="traceview" role="group" aria-label="Trace source">
-            <button data-v="gyro" class="on" aria-pressed="true">gyro trace</button>
-            <button data-v="accel" aria-pressed="false">accel trace</button>
-          </div>
-          <button class="rec" id="rec" disabled>● Record</button>
-          <button id="csv" disabled>Export CSV</button>
-          <button id="noisecheck" disabled title="GO/NO-GO check on the current recorded buffer: stuck-frame + dropped-frame detection, per-sensor gyro bias/noise vs. calibration thresholds, and a 50 s minimum-duration guard.">Noise check</button>
-        </div>
-      </div>
-      <div class="grp">
-        <div class="glabel">Batch</div>
-        <div class="gbody">
-          <label class="ctrl" title="Static-pose label for Batch Capture (e.g. a fingerspelling letter). Editable any time between reps, so there is no need to stop the batch to switch letters.">label <input type="text" id="batchLabel" maxlength="12" value="A" aria-label="Batch label" list="poseList"><datalist id="poseList"></datalist></label>
-          <label class="ctrl" title="Phase 8 class set (protocol S05). Prompt mode walks 10 shuffled rounds over this set's classes.">set <select id="batchSet" aria-label="Batch set"></select></label>
-          <label class="ctrl" title="Session number, 1 to 99. Goes into the file name and the meta line.">session <input type="number" id="batchSession" min="1" max="99" value="1" style="width:4em" aria-label="Batch session number"></label>
-          <label class="ctrl" title="Prompt mode: the dashboard shows the next label and the round's posture, and fills the label field."><input type="checkbox" id="batchPromptOn" checked> prompt</label>
-          <label class="ctrl" title="TOPUP only: comma-separated classes, e.g. M,N. Empty means every class in the grid."><input type="text" id="batchTopup" placeholder="topup classes" style="width:7em" aria-label="Topup classes"></label>
-          <span class="batchcount" id="batchPrompt" role="status"></span>
-          <button id="batchToggle" disabled title="20 s calibration, then hold a pose and press Space to save each rep as a noise-reduced sample. Recalibrates for 5 s between reps to fight drift.">Batch capture</button>
-          <span class="batchcount" id="batchCount">0 reps captured</span>
-          <button id="batchCsv" disabled>Export batch CSV</button>
-        </div>
+    <div class="advgrp">
+      <h3>Calibration</h3>
+      <div class="advrow">
+        <button id="zero" disabled>Zero orient.</button>
+        <button id="guided" disabled title="A 20 s still hold, then 12 steps of about 15 s: hand turn, fist, spread, each finger to the thumb as a ring, near misses and a flat check. Teaches this session's touch poses. Click again or press Esc to stop.">Guided calibration</button>
+        <button id="selftest" disabled title="After guided calibration: asks for each touch and scores what the detector says.">Self-test</button>
+        <button id="calexport" disabled title="Download the whole run as JSON: raw frames, event log, holds, results and self-test. Works after a stopped or disconnected run too.">Export calibration</button>
+        <label class="ctrl" title="Lower = smoother but weaker gravity correction, so residual gyro bias drifts more over time, even sitting still. Higher = snappier and more drift-resistant, slightly noisier instant readings. The floor is 0.1 because lower values visibly drift within seconds even when perfectly still: that is the filter converging too slowly to trust the accelerometer, not noise.">smoothing <input type="range" id="beta" min="0.1" max="0.3" step="0.01" value="0.1"><span class="mono" id="betav">0.10</span></label>
       </div>
     </div>
-  </section>
 
-  <aside class="side" aria-label="Touch and sensors">
-    <section class="touchpanel" aria-label="Touch">
-      <div class="sechead"><b>04</b> Touch <span>distance / limit · full bar = touching</span></div>
-      <div class="tpbody">
-        <div class="tpstate" id="touchState" role="status" data-level="off"></div>
-        <div class="touchbars" id="touchbars"></div>
-        <div class="tpnote" id="touchStatus" role="status">Run Guided calibration to teach your touches.</div>
-        <div class="tpnote" id="coach" role="status"></div>
-        <div class="batchgrid" id="batchgrid" title="Reps captured per label this session. A cell fills in once it reaches the coverage goal."></div>
+    <div class="advgrp">
+      <h3>Display</h3>
+      <div class="advrow">
+        <label class="ctrl" title="Which pitch sign means curling toward the palm is not measured yet. |pitch| counts either direction. Signed modes count one direction and read 0 for the other.">curl sign <select id="curlsign"></select></label>
+        <label class="ctrl" title="The glove is a LEFT hand, so the model is drawn as a left hand by default. Right mirrors the geometry (thumb on the other side, spread swings the other way).">model hand <select id="handmodel"></select></label>
+        <label class="ctrl" title="Load the JSON written by tools/train_touch.py. The gesture readout then lists which fingers touch the thumb. Once Guided calibration has run, its templates take over.">touch model file <input type="file" id="touchModelFile" accept=".json,application/json" aria-label="Load touch model"></label>
+        <button id="resetAccOff" title="Forget the accel offsets the dashboard learned and saved in this browser. Back to the built-in values (only the pinky has one).">Reset learned accel offsets</button>
+        <span class="ctrlnote">Curl one finger slowly: pick the curl sign where its % rises. Swing the thumb away from the index: pick the model hand where it moves away too. Display only, exports are unaffected.</span>
       </div>
-    </section>
-    <div class="sechead"><b>02</b> Sensors <span>S0 hand · S1–S5 fingers</span></div>
-    <section class="cards" id="cards"></section>
-  </aside>
-</main>
+    </div>
+
+    <div class="advgrp">
+      <h3>Raw recording</h3>
+      <div class="advrow">
+        <div class="seg" id="traceview" role="group" aria-label="Trace source">
+          <button data-v="gyro" class="on" aria-pressed="true">gyro trace</button>
+          <button data-v="accel" aria-pressed="false">accel trace</button>
+        </div>
+        <button id="csv" disabled>Export CSV</button>
+        <span class="ctrlnote">Record is in step 2. Export CSV saves the raw stream of that recording.</span>
+      </div>
+    </div>
+
+    <div class="advgrp">
+      <h3>Batch options</h3>
+      <div class="advrow">
+        <label class="ctrl" title="Static-pose label for batch capture (e.g. a fingerspelling letter). Editable any time between reps, so there is no need to stop the batch to switch letters.">label <input type="text" id="batchLabel" maxlength="12" value="A" aria-label="Batch label" list="poseList"><datalist id="poseList"></datalist></label>
+        <label class="ctrl" title="Prompt mode: the dashboard shows the next label and the round's posture, and fills the label field."><input type="checkbox" id="batchPromptOn" checked> prompt</label>
+        <label class="ctrl" title="TOPUP only: comma-separated classes, e.g. M,N. Empty means every class in the grid."><input type="text" id="batchTopup" placeholder="topup classes" style="width:9em" aria-label="Topup classes"></label>
+      </div>
+    </div>
+
+    <div class="advgrp">
+      <h3>Touch</h3>
+      <section class="touchpanel" aria-label="Touch">
+        <div class="tpbody">
+          <div class="tpstate" id="touchState" role="status" data-level="off"></div>
+          <div class="touchbars" id="touchbars"></div>
+          <div class="tpnote" id="touchStatus" role="status">Run Guided calibration to teach your touches.</div>
+          <div class="tpnote" id="coach" role="status"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="advgrp">
+      <h3>Sensors (S0 hand, S1 to S5 fingers)</h3>
+      <section class="cards" id="cards"></section>
+    </div>
+
+  </div>
+</details>
+
+</div>
 
 <script>
 "use strict";
@@ -1864,6 +1848,7 @@ function onDisc(){
   touchTemplates=[];tplOn={};warpAnchors=[];calNegs=[];setRolls([0,0,0,0,0]);   // all of it belongs to one session on the hand
   drawTouchPanel(null,{});
   window.BatchGate.reset(); // a new BLE connection is a new session
+  setNoiseResult("No result yet","none");
   document.getElementById("batchgrid").classList.remove("show");
   document.getElementById("veil").style.display="flex";
   setStatus("disconnected","err");S.forEach(s=>s.alive=false);
@@ -2704,12 +2689,17 @@ function runNoiseBaselineCheck(){
   applyBatchGate();
   return report;
 }
+function setNoiseResult(text,level){
+  const e=document.getElementById("noiseResult");if(!e)return;
+  e.textContent=text;e.dataset.level=level;
+}
 function showNoisePanel(go,text){
   const panel=document.getElementById("noisePanel");
   // verdict without hue: GO = solid white block, NO-GO = dashed outline (and the words)
   const verdict=panel.querySelector(".c b");
   verdict.textContent=go?"GO":"NO-GO";
   verdict.className=go?"go":"nogo";
+  setNoiseResult(go?"GO":"NO-GO",go?"go":"nogo");
   panel.querySelector("pre").textContent=text;
   panel.classList.add("show");
 }
@@ -2956,7 +2946,7 @@ function flashBatch(ok){
 
 function updateBatchUI(){
   const btn=document.getElementById("batchToggle");
-  btn.textContent=batchActive?"■ Stop Batch":"Batch Capture";
+  btn.textContent=batchActive?"■ Stop batch":"Start batch";
   btn.classList.toggle("active",batchActive);
   document.getElementById("batchhint").classList.toggle("show",batchState==="armed");
   document.getElementById("batchLabel").disabled=false; // always editable, even mid-session
@@ -2964,7 +2954,7 @@ function updateBatchUI(){
   const label=(document.getElementById("batchLabel").value||"").trim().toUpperCase()||"?";
   const n=batchRepCounts[label]||0;
   if(batchActive){
-    const stateTxt={calibrating:"calibrating…",armed:"ARMED",recal:"recal…"}[batchState]||batchState;
+    const stateTxt={calibrating:"Calibrating…",armed:"Armed",recal:"Recalibrating…"}[batchState]||batchState;
     document.getElementById("batchCount").textContent=
       `${stateTxt} · "${label}": ${n} reps · ${batchRows.length} total`;
   } else {
@@ -2987,6 +2977,7 @@ const BATCH_GOAL_REPS=30;   // 3 sessions x 10 reps per class
 const BATCH_GOAL_REPS_HARD=50;   // FIST and VUR letters: 2 extra alternation sessions
 const BATCH_HARD=["E","M","N","S","T","U","R","K"];
 const BATCH_SETS={
+  FIVE:["A","B","L","V","Y"],   // first real data session: five clearly different shapes, 10 rounds = 50 reps
   STARTER:["A","B","C","D","I","L","V","W","Y","REST"],
   CMD:["SPACE","BKSP","F","W"],
   FIST:["E","M","N","S","T","A"],
@@ -3029,7 +3020,8 @@ function showPrompt(){
   const c=promptCurrent();
   if(!batchActive||!document.getElementById("batchPromptOn").checked){el.textContent="";return;}
   if(!c){el.textContent="all "+BATCH_ROUNDS+" rounds done";return;}
-  el.textContent="round "+c.round+"/"+BATCH_ROUNDS+" · posture "+c.posture+" · show "+c.label+" ("+(promptIdx+1)+"/"+promptPlan.length+")";
+  const pn={N:"neutral",F:"wrist flexed",P:"forearm rotated",H:"arm high",L:"arm low"}[c.posture]||c.posture;
+  el.textContent="Round "+c.round+" of "+BATCH_ROUNDS+" · "+pn+" · show "+c.label+" ("+(promptIdx+1)+" of "+promptPlan.length+")";
   document.getElementById("batchLabel").value=c.label;
 }
 // Touch poses, same names and order as the keys of POSES in tools/pose_labels.py
@@ -3061,10 +3053,13 @@ function buildBatchGrid(){
   });
 }
 function updateBatchGrid(){
+  // Only the classes of the chosen set are shown, plus any label that already has reps.
+  const inSet=batchClasses(document.getElementById("batchSet").value,document.getElementById("batchTopup").value);
   BATCH_ALPHABET.forEach(letter=>{
     const cell=document.getElementById("bg-"+letter);
     if(!cell)return;
     const n=batchRepCounts[letter]||0;
+    cell.hidden=!(inSet.includes(letter)||n>0);
     cell.querySelector("b").textContent=n;
     cell.classList.toggle("done",n>=batchGoal(letter));
   });
@@ -3072,6 +3067,7 @@ function updateBatchGrid(){
     const cell=document.getElementById("bg-"+name);
     if(!cell)return;
     const n=batchRepCounts[name]||0;
+    cell.hidden=!(inSet.includes(name)||n>0);
     cell.querySelector("b").textContent=n;
     cell.classList.toggle("done",n>=POSE_GOAL_REPS);
   });
@@ -3100,6 +3096,29 @@ function batchMeta(){
     link:{hzMean:LINK.hzN?r3(LINK.hzSum/LINK.hzN):null,lostFrames:LINK.lost},
     zeros:ZEROS.slice(),
     posture:batchRows.map(r=>r.posture||null)};
+}
+// Two-click "Start new session": the first click arms it for 4 s, the second clears the reps in
+// memory, the rep counts and the browser backup, and restarts the prompt plan. If there was
+// anything to clear, the session number moves on by one. No browser dialog: they block automation.
+let newSessTimer=null;
+function disarmNewSession(){
+  clearTimeout(newSessTimer);newSessTimer=null;
+  const b=document.getElementById("newSession");b.textContent="Start new session";
+}
+function startNewSession(){
+  if(batchActive){setStatus("stop the batch first");return;}
+  const had=batchRows.length>0||Object.keys(batchRepCounts).some(k=>batchRepCounts[k]>0);
+  if(had&&newSessTimer===null){
+    document.getElementById("newSession").textContent=`Click again to clear ${batchRows.length} reps`;
+    newSessTimer=setTimeout(disarmNewSession,4000);
+    return;
+  }
+  disarmNewSession();
+  batchRows=[];batchRepCounts={};batchSess=null;sessionStartedAt=null;
+  promptPlan=[];promptIdx=0;promptKey=null;
+  clearPersistedBatchRows();
+  if(had){const f=document.getElementById("batchSession");f.value=clampSession(Number(f.value)+1);}
+  updateBatchUI();
 }
 function fieldSession(){return {set:document.getElementById("batchSet").value,number:pad2(clampSession(document.getElementById("batchSession").value))};}
 function sessionMeta(){
@@ -3442,6 +3461,9 @@ document.getElementById("batchToggle").addEventListener("click",()=>{
 document.getElementById("batchCsv").addEventListener("click",exportBatchCSV);
 document.getElementById("batchLabel").addEventListener("input",updateBatchUI);
 document.getElementById("batchPromptOn").addEventListener("change",updateBatchUI);
+document.getElementById("batchSet").addEventListener("change",updateBatchUI);
+document.getElementById("batchTopup").addEventListener("input",updateBatchUI);
+document.getElementById("newSession").addEventListener("click",startNewSession);
 document.querySelectorAll("#traceview button").forEach(b=>{
   b.addEventListener("click",()=>{
     traceMode=b.dataset.v;

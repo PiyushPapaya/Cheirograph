@@ -126,7 +126,9 @@ function check(name, cond) {
   // Phase 8 grid: 24 static letters (no J, Z) + REST, SPACE, BKSP
   const GRID = "ABCDEFGHIKLMNOPQRSTUVWXY".split("").concat(["REST", "SPACE", "BKSP"]);
   GRID.forEach((l) => cells.set("bg-" + l, makeCell()));
-  globalThis.document = { getElementById: (id) => cells.get(id) || null };
+  // the grid shows only the chosen set (plus labels with reps); TOPUP with no list = every class
+  const fields = { batchSet: { value: "TOPUP" }, batchTopup: { value: "" } };
+  globalThis.document = { getElementById: (id) => cells.get(id) || fields[id] || null };
   globalThis.batchRepCounts = { A: 30, B: 29, C: 0, E: 49, M: 50 };
   // eslint-disable-next-line no-eval
   (0, eval)(script.slice(start, end));
