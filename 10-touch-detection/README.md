@@ -15,7 +15,7 @@ Full plan: [PLAN.md](PLAN.md).
 1. Connect the dashboard and calibrate as usual (flat, still).
 2. Press **Guided calibration**.
 3. Keep still for 20 s.
-4. Seventeen steps follow, 10 s holds: hand turn (mount check), fist, spread, then each finger to the thumb as a ring and as straight as you can make both digits, near misses (about 1 cm apart), the rock pose, and a final flat check. The last 7 s of each hold are used and a spread of 0.1 or less decides. There is no stillness gate. About 4.6 minutes in total.
+4. Sixteen steps follow, 10 s holds: hand turn (mount check), fist, spread, then each finger to the thumb as a ring and as straight as you can make both digits, near misses (about 1 cm apart) and a final flat check. The last 7 s of each hold are used and a spread of 0.1 or less decides. There is no stillness gate. About 4.6 minutes in total.
 5. Afterwards touch the thumb to a finger. The GESTURE readout names the pair and the 3D model draws the touch. The live bars show all four pairs as distance / limit, for example `TI 0.18/0.30`. Report these for touch and non-touch poses so the radius can be tuned.
 6. Press **Self-test**. It asks for the four thumb-finger touches plus a flat hand and scores what the detector says (pass at 70 %). The coach names weak or missed holds, the replay result and a drift warning over 15 deg.
 7. Press **Export calibration** to download JSON (version 3, the black box): raw frames of all six sensors, events, stage marks, holds with rows and q, templates, replay, flat check, finger rolls, thumb anchors and the self-test. It saves even after a stopped or disconnected run. Analyse it offline with `tools/analyze_touch_calibration.py`.

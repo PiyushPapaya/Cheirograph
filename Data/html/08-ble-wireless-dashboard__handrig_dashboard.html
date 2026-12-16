@@ -350,7 +350,7 @@
         <div class="gbody">
           <button id="cal" disabled>Calibrate · 20 s</button>
           <button id="zero" disabled>Zero orient.</button>
-          <button id="guided" disabled title="A 20 s still hold, then 17 steps of about 15 s: hand turn, fist, spread, each finger to the thumb as a ring and straight, near misses, the rock pose and a flat check. Teaches this session's touch poses. Click again or press Esc to stop.">Guided calibration</button>
+          <button id="guided" disabled title="A 20 s still hold, then 16 steps of about 15 s: hand turn, fist, spread, each finger to the thumb as a ring and straight, near misses and a flat check. Teaches this session's touch poses. Click again or press Esc to stop.">Guided calibration</button>
           <button id="selftest" disabled title="After guided calibration: asks for each touch and scores what the detector says.">Self-test</button>
           <button id="calexport" disabled title="Download the whole run as JSON: raw frames, event log, holds, results and self-test. Works after a stopped or disconnected run too.">Export calibration</button>
           <label class="ctrl" title="Lower = smoother but weaker gravity correction, so residual gyro bias drifts more over time, even sitting still. Higher = snappier and more drift-resistant, slightly noisier instant readings. The floor is 0.1 because lower values visibly drift within seconds even when perfectly still: that is the filter converging too slowly to trust the accelerometer, not noise.">smoothing <input type="range" id="beta" min="0.1" max="0.3" step="0.01" value="0.1"><span id="betav">0.10</span></label>
@@ -1225,7 +1225,9 @@ const GUIDED_STAGES=[
     {kind:"touch",pairs:[pair],shape:"straight",text:`Touch thumb and ${f}, both as straight as you can`},
   ]),
   ...TOUCH_FINGERS.map(([pair,f])=>({kind:"neg",pairs:[pair],label:"NEAR"+pair,text:`Almost touch thumb and ${f}: leave a 1 cm gap`})),
-  {kind:"touch",pairs:["TM","TR"],shape:"rock",text:"Rock pose: thumb on middle and ring, index and pinky straight"},
+  // The rock pose (thumb on middle and ring) was removed 2026-12-16: on the glove its two-pair
+  // anchor bent the 3D ring finger the wrong way (user-observed). Detection of two-pair
+  // templates still works if one is ever added back.
   {kind:"neg",label:"FLATCHECK",text:"Flat hand again, fingers straight, like at the start"},
 ];
 const TOUCH_NAMES={TI:"thumb·index",TM:"thumb·middle",TR:"thumb·ring",TP:"thumb·pinky"};

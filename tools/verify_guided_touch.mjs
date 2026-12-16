@@ -44,7 +44,7 @@ for (const pair of ["TI", "TM", "TR", "TP"]) {
   check(mine === "ring,straight", `${pair} has ring and straight`);
   check(GUIDED_STAGES.some(s => s.kind === "neg" && s.pairs && s.pairs[0] === pair), `${pair} has a near-miss stage`);
 }
-check(touch.some(s => s.pairs.length === 2), "there is a two-finger stage (rock)");
+check(!touch.some(s => s.pairs.length === 2), "no two-finger stage (rock removed 2026-12-16)");
 check(GUIDED_STAGES.some(s => s.kind === "move"), "there is a hand-turn stage");
 check(GUIDED_STAGES.filter(s => s.kind === "neg" && !s.pairs).length >= 3, "there are fist, spread and flat-check stages");
 check(GUIDED_STAGES[GUIDED_STAGES.length - 1].label === "FLATCHECK", "the run ends on a flat hand, to measure drift");

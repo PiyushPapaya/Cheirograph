@@ -1,0 +1,867 @@
+## 09:53:33 port open
+09:53:34.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:53:36.682 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:53:38.682 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:53:40.682 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:53:42.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:53:44.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:53:46.682 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:53:48.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:53:50.682 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:53:52.682 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:53:54.681 # link=down hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:53:56.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:53:58.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:00.682 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:02.682 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:04.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:06.682 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:08.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:10.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:12.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:14.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:16.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:18.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:20.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:22.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:24.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:26.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:28.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:30.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:32.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:34.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:36.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:38.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:40.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:42.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:44.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:46.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:48.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:50.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:52.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:54.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:56.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:54:58.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:00.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:02.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:04.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:06.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:08.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:10.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:12.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:14.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:16.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:18.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:20.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:22.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:24.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:26.679 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:28.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:30.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:32.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:34.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:36.681 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:38.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:40.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:42.679 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:44.679 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:46.679 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:48.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:50.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:52.679 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:54.679 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:56.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:55:58.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:56:00.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:56:02.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:56:04.679 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:56:06.680 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:56:08.678 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:56:10.679 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:56:12.679 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:56:14.679 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:56:16.679 # link=down hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:56:18.679 # link=down hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+## 09:56:23 port open
+09:56:23.143 # reset reason=0x0 gpregret2=0x0
+09:56:23.143 # t=818 after serial
+09:56:23.163 # t=836 after hand init
+09:56:23.216 # t=890 after init sid 1
+09:56:23.269 # t=944 after init sid 2
+09:56:23.323 # t=998 after init sid 3
+09:56:23.377 # t=1051 after init sid 4
+09:56:23.431 # t=1105 after init sid 5
+09:56:23.431 # ---- boot diagnostic (hold the glove flat and still) ----
+## 09:56:38 port open
+09:56:38.926 # reset reason=0x0 gpregret2=0x0
+09:56:38.926 # t=507 after serial
+09:56:38.945 # t=526 after hand init
+09:56:38.999 # t=580 after init sid 1
+09:56:39.053 # t=633 after init sid 2
+09:56:39.106 # t=687 after init sid 3
+09:56:39.160 # t=741 after init sid 4
+09:56:39.214 # t=794 after init sid 5
+09:56:39.214 # ---- boot diagnostic (hold the glove flat and still) ----
+## 09:56:44 port open
+09:56:44.589 # reset reason=0x2 gpregret2=0x0
+09:56:44.589 # watchdog reset, step code 0
+09:56:44.590 # t=504 after serial
+## 09:56:48 port open
+09:56:48.394 # t=522 after hand init
+09:56:48.448 # t=576 after init sid 1
+09:56:48.502 # t=629 after init sid 2
+09:56:48.556 # t=683 after init sid 3
+09:56:48.611 # t=737 after init sid 4
+09:56:48.663 # t=791 after init sid 5
+09:56:48.664 # ---- boot diagnostic (hold the glove flat and still) ----
+09:56:49.157 #   sid 0  |a|=0.99g  -> OK
+09:56:49.157 # t=1284 after check sid 0
+09:56:49.624 #   sid 1 who=0x98  |a|=1.01g  -> OK
+09:56:49.625 # t=1752 after check sid 1
+09:56:50.093 #   sid 2 who=0x98  |a|=1.03g  -> OK
+09:56:50.093 # t=2221 after check sid 2
+09:56:50.562 #   sid 3 who=0x98  |a|=1.02g  -> OK
+09:56:50.562 # t=2690 after check sid 3
+09:56:51.032 #   sid 4 who=0x98  |a|=0.98g  -> OK
+09:56:51.032 # t=3159 after check sid 4
+09:56:51.500 #   sid 5 who=0x72  |a|=0.74g  -> OK
+09:56:51.500 # t=3627 after check sid 5
+09:56:51.501 # 6/6 sensors initialised.
+09:56:51.502 # fingers may report WHO=0x68 (genuine 6050) or 0x70/0x71/0x72/0x73
+09:56:51.502 # (6500/9250-family clone) — both are fine, v6 configures either.
+09:56:51.503 # Anything not OK above is now ELECTRICAL (solder joint, pull-ups,
+09:56:51.504 # mux channel wiring) — the firmware init path is verified by readback.
+09:56:51.504 # ---------------------------------------------------------
+09:56:51.620 # t=3746 after Bluefruit.begin
+09:56:51.620 # t=3747 after advertising
+09:56:51.621 # advertising as HandRig-6IMU-v6
+09:56:53.624 # link=down hz=50.4 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:56:55.599 # BLE connected: mtu(pre-exchange)=23 interval=15.0 ms
+09:56:55.622 # BLE mtu negotiated=247
+09:56:55.624 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:56:55.625 # BLE mtu negotiated=247
+09:56:57.623 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:56:59.624 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=78 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:01.624 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:03.625 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:05.644 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:07.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:09.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:11.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:13.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:15.644 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:17.644 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:19.644 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:20.932 # re-init sid 4 (soft) -> ok
+09:57:21.644 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:23.644 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:25.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:27.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:29.644 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:31.644 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:33.644 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:35.644 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:37.644 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:39.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:41.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:43.644 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:45.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:47.645 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:49.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:51.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:53.644 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:55.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:57.644 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:57:59.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:01.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:03.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:05.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:07.644 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:09.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:11.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:13.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:15.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:17.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:19.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:21.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:23.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:25.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:27.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:29.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:31.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:33.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:35.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:37.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:39.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:41.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:43.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:45.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:47.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:49.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:51.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:53.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:55.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3935 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:57.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:58:59.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:01.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3935 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:03.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:05.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:07.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:09.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:11.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:13.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:15.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:17.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:19.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:21.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:23.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3945 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:25.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:27.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:29.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:31.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:33.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:35.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:37.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:39.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:41.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:43.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:45.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:47.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:49.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:51.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:53.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:55.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:57.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+09:59:59.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:01.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:03.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:05.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:07.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:09.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:11.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:13.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:15.644 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:17.643 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:19.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:21.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:23.642 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:25.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:27.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:29.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:31.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:33.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:35.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:37.640 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:39.640 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:41.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:43.639 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:45.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:47.640 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:49.640 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:51.640 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:53.640 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:55.640 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:57.640 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:00:59.640 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:01.640 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:03.640 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:05.640 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:07.639 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:09.640 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:11.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:13.640 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:15.641 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:17.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:19.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:21.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:23.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:25.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:27.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:29.661 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:31.661 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:33.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:35.661 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:37.661 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3935 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:39.661 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:41.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:43.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:45.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:47.662 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:49.661 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=205 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:51.661 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:53.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:55.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:57.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:01:59.661 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:01.664 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:03.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:05.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:07.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:09.662 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:11.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:13.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:15.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:17.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:19.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:21.663 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:23.661 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:25.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:27.662 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:29.662 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:31.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:33.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:35.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:37.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:39.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:41.662 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:43.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:45.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:47.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:49.661 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:51.663 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:53.661 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:55.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:57.661 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:02:59.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:01.661 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:03.661 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:05.662 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:07.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:09.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:11.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:13.661 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:15.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:17.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:19.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:21.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:23.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:25.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:27.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:29.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:31.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:33.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:35.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:37.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:39.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:41.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3935 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:43.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:45.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:47.661 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3935 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:49.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:51.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:53.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:55.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:57.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:03:59.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:01.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:03.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:05.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:07.657 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:09.661 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3935 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:11.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:13.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:15.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:17.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:19.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:21.661 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:23.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:25.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:27.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:29.660 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:31.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:33.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:35.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:37.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:39.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:41.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:43.657 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:45.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:47.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:49.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:51.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:53.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:55.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:57.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:04:59.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:01.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:03.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:05.657 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:07.657 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:09.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:11.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:13.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:15.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:17.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:19.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:21.657 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:23.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:25.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:27.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:29.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:31.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:33.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:35.657 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:37.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:39.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:41.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:43.657 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:45.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:47.659 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:49.658 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:51.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:53.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:55.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:57.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:05:59.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:01.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3896 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:03.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:05.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:07.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:09.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:11.657 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:13.657 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:15.657 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:17.657 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:19.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:21.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3935 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:23.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:25.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3935 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:27.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:29.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:31.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:33.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3896 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:35.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:37.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:39.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:41.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:43.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:45.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:47.657 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:49.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:51.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:53.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:55.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:57.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:06:59.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:01.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:03.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:05.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:07.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:09.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:11.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:13.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:15.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:17.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:19.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:21.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:23.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:25.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:27.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:29.657 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:31.657 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:33.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:35.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:37.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:39.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:41.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:43.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:45.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:47.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3896 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:49.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:50.222 # re-init sid 2 (soft) -> ok
+10:07:51.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:53.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:55.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:57.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:07:59.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:01.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:03.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:05.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:07.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:09.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:11.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3935 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:13.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:15.656 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:17.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:19.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:21.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:23.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:25.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:27.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:29.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:31.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:33.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:35.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:37.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:39.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3935 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:41.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:43.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:45.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:47.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:49.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:51.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:53.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:55.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:57.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:08:59.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:01.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:03.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:05.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:07.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:09.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:11.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:13.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:15.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:17.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:19.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:21.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:23.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:25.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:27.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:29.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:31.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:33.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:35.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:37.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:39.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:41.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:43.655 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:45.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:47.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:49.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:51.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:53.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:55.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:57.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:09:59.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:01.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:03.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:05.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:07.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:09.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:11.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:13.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:15.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:17.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:19.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:21.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:23.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:25.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:27.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:29.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:31.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:33.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:35.651 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:37.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:39.651 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:41.651 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:43.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:45.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:47.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:49.651 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:51.651 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:53.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:55.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:57.651 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:10:59.651 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:01.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:03.651 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:05.651 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:07.651 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:09.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:11.654 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:13.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:15.651 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:17.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:19.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:21.651 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:23.651 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:25.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:27.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:29.651 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:31.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:33.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:35.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:37.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:39.651 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:41.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:43.650 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:45.651 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:47.650 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:49.650 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:51.651 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:53.650 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:55.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:57.650 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:11:59.650 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:01.651 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:03.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:05.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:07.650 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:09.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:11.653 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:13.651 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:15.650 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:17.650 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:19.651 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:20.080 # re-init sid 4 (soft) -> ok
+10:12:21.649 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:23.650 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:25.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:27.652 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:29.670 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3896 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:31.672 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:33.671 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:35.673 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:37.673 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:39.671 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:41.670 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:43.670 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3896 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:45.671 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:47.671 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:49.670 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:51.670 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:53.670 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:55.671 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:57.672 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:12:59.670 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:01.670 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:03.670 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:05.659 # re-init sid 4 (soft) -> ok
+10:13:05.670 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:07.671 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:09.670 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:11.670 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:13.670 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:15.670 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:17.670 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:19.671 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:21.669 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:23.669 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:25.669 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:27.669 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:29.671 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:31.669 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:33.669 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:35.669 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:37.670 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:39.671 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:41.690 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:43.690 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:45.691 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:47.689 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:49.690 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:51.690 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:53.689 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:55.688 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:57.688 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:13:59.689 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:01.691 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:03.691 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:05.689 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:07.689 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:09.688 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:11.688 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:13.688 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:15.689 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:17.302 # re-init sid 4 (hard) -> ok
+10:14:17.688 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:19.689 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:21.690 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3935 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:23.690 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:25.688 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:27.689 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:29.690 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:31.690 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:33.689 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:35.690 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:37.689 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:39.688 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:41.689 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:43.689 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:45.689 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:47.689 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:49.689 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:51.689 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:53.689 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:55.688 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:57.689 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:14:59.688 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:01.690 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:03.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:05.710 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:07.709 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:09.709 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:11.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:13.710 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:15.709 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:17.709 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:19.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:21.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:23.710 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:25.709 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:27.709 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:29.710 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:31.709 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:33.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:35.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:37.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:39.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:41.709 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:43.710 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:45.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:47.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:49.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:51.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:53.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:55.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:57.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:15:59.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:01.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:03.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:05.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:07.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:09.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:11.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:13.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:15.709 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:17.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3935 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:19.709 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:21.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:23.709 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:25.709 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:27.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:29.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:31.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:33.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:35.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:37.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:39.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:41.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3935 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:43.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:45.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:47.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:49.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:51.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:53.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:55.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:57.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3935 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:16:59.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:01.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:03.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:05.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:07.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:09.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:11.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:13.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:15.709 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:17.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:19.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:21.709 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:23.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:25.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:27.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:29.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:31.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:33.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:35.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:37.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:39.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:41.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:43.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:45.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:47.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:49.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:51.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:53.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:55.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:57.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:17:59.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:01.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:03.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:05.708 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:07.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:09.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:11.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:13.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:15.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:17.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:19.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:21.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:23.705 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:25.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:27.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:29.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:31.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:33.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:35.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:37.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:39.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:41.705 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:43.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:45.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:47.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:49.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:51.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:53.705 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:55.705 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:57.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3896 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:18:58.333 # re-init sid 4 (soft) -> ok
+10:18:59.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:01.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:03.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:05.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:07.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:09.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:11.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:13.705 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:15.707 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:17.705 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:19.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:21.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:23.706 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:25.705 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:27.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:29.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:31.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:33.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:35.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:37.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:39.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:41.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:43.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:45.703 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3935 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:47.192 # re-init sid 4 (soft) -> ok
+10:19:47.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:49.703 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:51.703 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3935 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:53.703 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:55.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:57.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:19:59.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:01.703 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:03.703 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:05.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:07.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:09.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:11.703 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:13.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:15.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:17.703 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:19.703 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:21.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:23.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:25.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:27.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:29.703 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:31.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:33.703 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:35.703 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:37.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:39.703 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:41.703 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:43.703 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3925 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:45.703 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:47.703 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:49.703 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3915 write_us=0 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
+10:20:51.704 # link=up mtu=247 ci_ms=15.0 hz=50.0 read_us=3906 write_us=29 tx_fail=0 skipped=0 bus_rec=0 stuck=none failing=none
