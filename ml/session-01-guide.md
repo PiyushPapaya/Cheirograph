@@ -1,5 +1,7 @@
 # Session 01 guide: flash v6, verify the glove, first letter data
 
+> Superseded for data sessions on 2026-12-16 by [data-session-guide.md](data-session-guide.md) (set `FIVE`, 50 reps, no guided calibration). v6 is flashed and F1 passed. Kept as the record of the planned 2 h session.
+
 One sitting, about 2 h. It closes the hardware checks that block data collection and records the first real Phase 8 session (`STARTER`, session 01). Written 2026-12-16. Sources: [11 README](../11-firmware-watchdog/README.md) (F tests), [motion tests](../09-firmware-hardening/motion-tests/README.md) (T tests), S05 data protocol.
 
 **Not in this session, on purpose:**

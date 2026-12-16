@@ -139,11 +139,12 @@ All five finger sensors share one I²C address, so a multiplexer switches betwee
 | Bluetooth stream + live 3D dashboard | ✅ On the glove. v5 firmware: 50 Hz (v4 was ~47 Hz) | [08](08-ble-wireless-dashboard/), [09](09-firmware-hardening/) |
 | Finger pose relative to the hand | 🟡 Lives in the dashboard JS, not in firmware | [06](06-relative-orientation/), [tools](tools/) |
 | v5 firmware (±2000 °/s, bigger BLE link, runtime fault recovery) | 🟡 Running since 2026-10-31. Fault-recovery paths untested | [09](09-firmware-hardening/) |
+| v6 firmware (watchdog, frame flags) | 🟡 Flashed 2026-12-16, boot check passed: 6/6 sensors, 50 Hz, 0 lost frames. Fault tests F2 to F7 not run | [11](11-firmware-watchdog/) |
 | Self-healing dashboard | 🟡 Works on the glove by eye. Motion tests re-run on video, no new CSV numbers yet | [tools](tools/), [motion tests](09-firmware-hardening/motion-tests/) |
 | Self-calibrating hand IMU mount | 🟡 Tested on recorded and synthetic data, not yet measured on the glove | [tools](tools/) |
 | Thumb rig and flex axis | 🟡 Thumb data is healthy. The 3D thumb sat inside the palm box and its bend was read about the wrong axis. Fixed in the dashboard (2026-11-07), not yet tried on the glove. The flex axis comes from 17 Hz captures, so it needs re-measuring | [tools](tools/) |
 | Dataset tooling (quality gate, baseline) | 🟡 Built, tested on synthetic data | [tools](tools/) |
-| Labelled dataset | ⬜ Next | [ml](ml/) |
+| Labelled dataset | ⬜ Next: five letters first (A B L V Y), one-page session guide ready | [ml](ml/data-session-guide.md) |
 | On-device classifier + BLE keyboard | ⬜ After that | [ml](ml/) |
 
 No classifier yet. The glove streams and shows the hand. The labelled dataset is next.

@@ -4,6 +4,7 @@ Everything for the classifier: the dataset, Edge Impulse exports, and model note
 
 ## What's here now
 
+- [`data-session-guide.md`](data-session-guide.md): the one-page steps for a data session (set `FIVE`, 50 reps).
 - [`future-data-collection-plan.md`](future-data-collection-plan.md): how data gets recorded, named and checked.
 
 ## What will land here
