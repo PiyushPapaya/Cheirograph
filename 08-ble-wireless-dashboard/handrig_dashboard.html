@@ -96,7 +96,9 @@
   .result{color:var(--ink-3)}
   .result[data-level="go"]{color:var(--ink);font-weight:700}
   .result[data-level="nogo"]{color:var(--ink);font-weight:700;text-decoration:underline dashed}
-  .prompt{font-size:20px;font-weight:500;line-height:1.3;min-height:26px}
+  .prompt{font-size:20px;font-weight:500;line-height:1.3;min-height:26px;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+  .prompt .pletter{font-size:72px;font-weight:700;line-height:1;color:var(--ink)}
+  .prompt .pmeta{font-size:13px;font-weight:400;color:var(--ink-2)}
   .prompt:empty::before{content:"The next letter shows here once the batch starts.";color:var(--ink-3);font-weight:400;font-size:13px}
   .batchcount{color:var(--ink-2);white-space:nowrap}
 
@@ -961,7 +963,7 @@ function applyContact(k){
     const ud=g.userData, segs=digitSegs(i,q,ws[i]), objs=i===0?[ud.segBase,ud.segTip]:[ud.segBase,ud.segMid,ud.segTip];
     segs.forEach((s,n)=>objs[n].quaternion.slerp(_cq.set(s[1],s[2],s[3],s[0]),k));
   });
-  const C=contactFix(qs,pairs,hand,mx,sh.ws);
+  const C=contactFix(qs,pairs,hand,mx,ws);
   C.forEach((c,i)=>{
     const g=fingerGroups[i+1]; if(g)g.userData.restBend.quaternion.slerp(_cq.set(c[1],c[2],c[3],c[0]),k);
   });
@@ -3060,7 +3062,13 @@ function showPrompt(){
   if(!batchActive||!document.getElementById("batchPromptOn").checked){el.textContent="";return;}
   if(!c){el.textContent="all "+BATCH_ROUNDS+" rounds done";return;}
   const pn={N:"neutral",F:"wrist flexed",P:"forearm rotated",H:"arm high",L:"arm low"}[c.posture]||c.posture;
-  el.textContent="Round "+c.round+" of "+BATCH_ROUNDS+" · "+pn+" · show "+c.label+" ("+(promptIdx+1)+" of "+promptPlan.length+")";
+  // The letter big enough to read from arm's length, round and posture small under it.
+  const meta="round "+c.round+" of "+BATCH_ROUNDS+" · posture "+c.posture+" ("+pn+") · rep "+(promptIdx+1)+" of "+promptPlan.length;
+  if(el.replaceChildren&&document.createElement){
+    const big=document.createElement("span"), sub=document.createElement("span");
+    big.className="pletter";big.textContent=c.label;sub.className="pmeta";sub.textContent=meta;
+    el.replaceChildren(big,sub);
+  }else el.textContent=c.label+" · "+meta;   // the node tests stub only textContent
   document.getElementById("batchLabel").value=c.label;
 }
 // Touch poses, same names and order as the keys of POSES in tools/pose_labels.py
