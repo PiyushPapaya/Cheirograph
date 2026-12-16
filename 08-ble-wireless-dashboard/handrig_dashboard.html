@@ -11,139 +11,162 @@
 
 <style>
   /* ==========================================================================
-     Gestura dashboard. Calm dark neutral palette, one accent, plain sans text.
-     Type scale: 13 (body, small), 15 (step titles, buttons), 20 (headline, prompt).
-     Monospace is for numbers only. State is never colour alone: every state has a word.
-     The tokens are the single source of truth: the canvas traces and the three.js scene
-     read them back through getComputedStyle (see THEME in the JS).
+     Gestura dashboard. Black ground, white linework, greys for hierarchy, one
+     monospace face, 1px hairlines. No hue, no radius, no shadow, no gradient.
+     Type scale: 12 (labels, caps), 13 (body), 14 (numbers in the header), 20 (prompt).
+     State is never colour alone: every state has a glyph or a word.
+     The tokens are the single source of truth: the canvas traces and the
+     three.js scene read them back through getComputedStyle (see THEME in the JS).
      ========================================================================== */
   :root{
-    --bg:#14161a; --panel:#1b1e23; --ink:#eceae6; --ink-2:#b9b8b3; --ink-3:#8e8d89;   /* #8e8d89 on #14161a = 5.4:1, passes AA */
-    --line:#2a2d33; --line-2:#444850; --accent:#6cc5b0;
+    --bg:#000; --ink:#fff; --ink-2:#cfcfcf; --ink-3:#a3a3a3;   /* #a3a3a3 on #000 = 8.7:1 */
+    --line:#2a2a2a; --line-2:#505050;
     --font:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   }
   *{box-sizing:border-box}
   html,body{margin:0}
-  body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:13px;line-height:1.5;
-    -webkit-font-smoothing:antialiased}
-  b{font-weight:600}
-  .mono{font-family:var(--font);font-variant-numeric:tabular-nums}
-  .page{max-width:880px;margin:0 auto;padding:20px 20px 72px;display:flex;flex-direction:column;gap:20px}
-  h2{margin:0;font-size:15px;font-weight:600}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;
+    height:100vh;display:flex;flex-direction:column;overflow:hidden}
+  b{font-weight:700}
+  h2,h3{margin:0}
+  .muted{color:var(--ink-3)}
+  .caps{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
 
-  /* ---------- top line: brand, connect, link status ---------- */
-  header{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
-  .brand{font-size:20px;font-weight:600;margin-right:4px}
-  .linkline{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;color:var(--ink-2)}
-  .status{color:var(--ink)}
-  .linkline .mono{color:var(--ink)}
-  .warnv{background:var(--ink);color:var(--bg)!important;padding:0 6px;border-radius:3px}   /* inverted block = alert */
-  .fwbanner{display:none;padding:10px 14px;border:1px solid #e5484d;border-radius:6px;color:#f2a1a4;font-size:13px}
+  /* ---------- header ---------- */
+  header{display:flex;align-items:stretch;flex:none;border-bottom:1px solid var(--ink);flex-wrap:wrap}
+  .titleblock{display:flex;align-items:stretch;border-right:1px solid var(--ink)}
+  .tb-name{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:10px 20px}
+  .tb-name b{font-size:16px;letter-spacing:.28em}
+  .tb-name span{font-size:12px;letter-spacing:.14em;color:var(--ink-3)}
+  .hcell{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 16px;border-right:1px solid var(--line)}
+  .hcell i{font-style:normal;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .hcell .v{font-size:14px;color:var(--ink);white-space:nowrap}
+  .hcell.link{min-width:230px;flex-direction:row;align-items:center;gap:10px;padding:0 20px}
+  .status{color:var(--ink-2)}
+  .hspace{flex:1}
+  header>#conn{align-self:center;margin:0 20px}
+  .warnv{background:var(--ink);color:var(--bg)!important;padding:0 4px;margin:0 -4px;width:max-content}   /* inverted block = alert */
+  .fwbanner{display:none;flex:none;margin:8px 20px;padding:8px 12px;border:1px solid #e5484d;color:#ff8a8e}
   .fwbanner.show{display:block}
+  /* status glyph: hollow ring = idle, filled disc = streaming, diamond = error */
   .dot{width:10px;height:10px;border-radius:50%;border:1px solid var(--ink-3);flex:none}
-  .dot.on{background:var(--accent);border-color:var(--accent)}
+  .dot.on{background:var(--ink);border-color:var(--ink)}
   .dot.err{border-radius:0;transform:rotate(45deg);background:var(--ink);border-color:var(--ink)}
 
-  /* ---------- buttons / inputs ---------- */
-  button{font-family:inherit;font-size:13px;font-weight:500;color:var(--ink);background:transparent;
-    border:1px solid var(--line-2);border-radius:6px;min-height:36px;padding:0 14px;cursor:pointer}
-  button:hover:not(:disabled){border-color:var(--ink)}
-  button:active:not(:disabled){background:var(--line)}
-  button.primary{background:var(--accent);border-color:var(--accent);color:#0c1512}
-  button.primary:hover:not(:disabled){background:var(--ink);border-color:var(--ink)}
-  button.active{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-  button:disabled{color:var(--ink-3);border-color:var(--line);cursor:not-allowed}
-  button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  /* ---------- buttons / inputs: outlined rectangles, invert on hover ---------- */
+  button{font-family:inherit;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--ink);background:transparent;border:1px solid var(--ink);border-radius:0;
+    min-height:34px;padding:0 14px;cursor:pointer}
+  button:hover:not(:disabled){background:var(--ink);color:var(--bg)}
+  button:active:not(:disabled){background:var(--ink-2);color:var(--bg)}
+  button.primary{background:var(--ink);color:var(--bg)}
+  button.primary:hover:not(:disabled){background:var(--bg);color:var(--ink)}
+  button.active{background:var(--ink);color:var(--bg)}
+  button:disabled{color:var(--ink-3);border-color:var(--line-2);cursor:not-allowed}
+  button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   @media (pointer:coarse){button{min-height:44px}}
-  input[type=range]{width:96px;accent-color:var(--accent);background:transparent}
-  input[type=text],input[type=number]{font-family:var(--font);font-size:13px;color:var(--ink);background:transparent;
-    border:1px solid var(--line-2);border-radius:6px;height:36px;padding:0 8px;width:64px}
-  select{font-family:inherit;font-size:13px;color:var(--ink);background:var(--panel);
-    border:1px solid var(--line-2);border-radius:6px;height:36px;padding:0 8px;cursor:pointer;max-width:230px}
-  .seg{display:flex;border:1px solid var(--line-2);border-radius:6px;overflow:hidden}
-  .seg button{border:0;border-radius:0;border-right:1px solid var(--line-2);min-height:34px}
+  input[type=range]{width:96px;accent-color:#fff;background:transparent}
+  input[type=text],input[type=number]{font-family:inherit;font-size:13px;color:var(--ink);background:transparent;
+    border:1px solid var(--ink);border-radius:0;height:34px;padding:0 8px;width:64px}
+  select{font-family:inherit;font-size:12px;color:var(--ink);background:var(--bg);
+    border:1px solid var(--ink);border-radius:0;height:34px;padding:0 8px;cursor:pointer;max-width:230px}
+  .seg{display:flex;border:1px solid var(--ink)}
+  .seg button{border:0;border-right:1px solid var(--ink);min-height:32px}
   .seg button:last-child{border-right:0}
   .seg button.on{background:var(--ink);color:var(--bg)}
+  .seg button.on:hover:not(:disabled){background:var(--ink-2)}
   .ctrl{display:flex;align-items:center;gap:8px;color:var(--ink-2)}
-  .ctrlnote{flex-basis:100%;color:var(--ink-3)}
+  .ctrlnote{flex-basis:100%;font-size:12px;color:var(--ink-3)}
   .btnrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
-  .muted{color:var(--ink-3)}
 
-  /* ---------- 3D view ---------- */
-  .viewport{position:relative;height:300px;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-  #gl{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
-  #gl:active{cursor:grabbing}
-  .hint{position:absolute;bottom:10px;right:14px;color:var(--ink-3);pointer-events:none}
-  #triad{position:absolute;bottom:10px;left:12px;width:64px;height:64px;pointer-events:none}
-
-  /* ---------- the three steps ---------- */
-  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
-  .step{display:grid;grid-template-columns:36px minmax(0,1fr);gap:0 14px;padding:16px 18px;
-    border:1px solid var(--line);border-radius:8px;background:var(--panel)}
-  .num{width:28px;height:28px;border-radius:50%;border:1px solid var(--accent);color:var(--accent);
-    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
-  .sb{display:flex;flex-direction:column;gap:10px;min-width:0}
-  .sb p{margin:0;color:var(--ink-2)}
+  /* ---------- sheet layout: stage left, steps right ---------- */
+  main{flex:1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);min-height:0}
+  .stage{display:flex;flex-direction:column;min-height:0;min-width:0;border-right:1px solid var(--ink)}
+  .side{min-height:0;min-width:0;overflow-y:auto}
+  .side::-webkit-scrollbar{width:8px}.side::-webkit-scrollbar-thumb{background:var(--line-2)}
+  .sechead{display:flex;align-items:baseline;gap:12px;flex:none;padding:9px 20px;border-bottom:1px solid var(--line);
+    font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .sechead b{color:var(--ink)}
+  .sechead span{margin-left:auto;letter-spacing:.06em}
+  .step{border-bottom:1px solid var(--line-2)}
+  .step .sechead{border-bottom:0;padding-bottom:0;color:var(--ink)}
+  .sbody{display:flex;flex-direction:column;gap:10px;padding:10px 20px 16px}
+  .sbody p{margin:0;color:var(--ink-2)}
   .result{color:var(--ink-3)}
-  .result[data-level="go"]{color:var(--ink);font-weight:600}
-  .result[data-level="nogo"]{color:var(--ink);font-weight:600;text-decoration:underline dashed}
-  .prompt{font-size:20px;font-weight:600;line-height:1.35;min-height:28px}
-  .prompt:empty::before{content:"The next letter shows here once the batch starts.";color:var(--ink-3);font-weight:400;font-size:15px}
+  .result[data-level="go"]{color:var(--ink);font-weight:700}
+  .result[data-level="nogo"]{color:var(--ink);font-weight:700;text-decoration:underline dashed}
+  .prompt{font-size:20px;font-weight:500;line-height:1.3;min-height:26px}
+  .prompt:empty::before{content:"The next letter shows here once the batch starts.";color:var(--ink-3);font-weight:400;font-size:13px}
   .batchcount{color:var(--ink-2);white-space:nowrap}
 
-  /* ---------- letter grid ---------- */
-  .gridsec{display:flex;flex-direction:column;gap:10px}
-  .batchgrid{display:flex;flex-wrap:wrap;gap:8px}
-  .batchgrid .cell{width:64px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    border:1px solid var(--line-2);border-radius:8px;line-height:1.2;gap:2px}
-  .batchgrid .cell[hidden]{display:none}
-  .batchgrid .cell span{font-size:15px;font-weight:600;color:var(--ink)}
-  .batchgrid .cell b{font-family:var(--font);font-size:13px;font-weight:400;color:var(--ink-2)}
-  .batchgrid .cell.done{background:var(--accent);border-color:var(--accent)}
-  .batchgrid .cell.done span,.batchgrid .cell.done b{color:#0c1512}
-  .batchgrid .cell.pose{width:118px}
-  .batchgrid .cell.pose span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+  /* ---------- 3D viewport ---------- */
+  .viewport{position:relative;flex:1;min-height:260px;overflow:hidden}
+  #gl{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  #gl:active{cursor:grabbing}
+  .crop{position:absolute;width:14px;height:14px;pointer-events:none;border:0 solid var(--ink);z-index:1}
+  .crop.tl{top:10px;left:10px;border-width:1px 0 0 1px}
+  .crop.tr{top:10px;right:10px;border-width:1px 1px 0 0}
+  .crop.bl{bottom:10px;left:10px;border-width:0 0 1px 1px}
+  .crop.br{bottom:10px;right:10px;border-width:0 1px 1px 0}
+  .hint{position:absolute;bottom:20px;right:30px;color:var(--ink-3);font-size:12px;letter-spacing:.08em;
+    text-transform:uppercase;pointer-events:none}
+  #triad{position:absolute;bottom:24px;left:28px;width:64px;height:64px;pointer-events:none}
 
-  /* ---------- overlays on the 3D view ---------- */
-  .calbanner,.noisepanel,.veil{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(20,22,26,.94)}
-  .calbanner{z-index:8}.noisepanel{z-index:9}.veil{display:flex;z-index:6}
+  /* ---------- letter grid ---------- */
+  .batchgrid{display:flex;flex-wrap:wrap;gap:6px}
+  .batchgrid .cell{width:56px;height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    border:1px solid var(--line-2);line-height:1.2;gap:1px}
+  .batchgrid .cell[hidden]{display:none}
+  .batchgrid .cell span{font-size:13px;font-weight:700;color:var(--ink)}
+  .batchgrid .cell b{font-size:12px;font-weight:400;color:var(--ink-2)}
+  .batchgrid .cell.done{background:var(--ink);border-color:var(--ink)}
+  .batchgrid .cell.done span,.batchgrid .cell.done b{color:var(--bg)}
+  .batchgrid .cell.pose{width:112px}
+  .batchgrid .cell.pose span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+
+  /* ---------- overlays on the viewport ---------- */
+  .calbanner,.noisepanel,.veil{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.94)}
+  .calbanner{z-index:8}.noisepanel{z-index:9}.veil{display:flex;z-index:6;background:rgba(0,0,0,.9)}
   .calbanner.show,.noisepanel.show{display:flex}
   .calbanner .c{text-align:center;width:min(380px,80%)}
-  .calbanner .big{font-family:var(--font);font-size:72px;font-weight:500;line-height:1}
-  .calbanner .lab{margin-top:12px;font-size:15px}
+  .calbanner .big{font-size:clamp(56px,10vw,88px);font-weight:500;line-height:1}
+  .calbanner .lab{margin-top:14px;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
   .calbanner .sub{margin-top:6px;color:var(--ink-3)}
-  .calbar{margin-top:16px;height:6px;border:1px solid var(--line-2);border-radius:3px;overflow:hidden}
-  .calbar i{display:block;height:100%;width:0;background:var(--accent)}
-  .batchhint{position:absolute;top:12px;right:14px;display:none;z-index:2;background:var(--accent);color:#0c1512;
-    padding:4px 10px;border-radius:6px}
+  .calbar{margin-top:18px;height:4px;border:1px solid var(--ink)}
+  .calbar i{display:block;height:100%;width:0;background:var(--ink)}
+  .batchhint{position:absolute;top:22px;right:30px;font-size:12px;letter-spacing:.06em;
+    display:none;z-index:2;background:var(--ink);color:var(--bg);padding:3px 8px}
   .batchhint.show{display:block}
   .batchflash{position:absolute;inset:0;pointer-events:none;z-index:9;opacity:0;transition:opacity .18s;
-    display:flex;align-items:center;justify-content:center;font-size:20px}
-  .batchflash.ok{opacity:1;transition:none;border:3px solid var(--accent)}
-  .batchflash.ok::after{content:"Saved";background:var(--accent);color:#0c1512;padding:6px 14px;border-radius:6px}
-  .batchflash.bad{opacity:1;transition:none;border:3px dashed var(--ink)}
-  .batchflash.bad::after{content:"Rejected, hold still";background:var(--bg);color:var(--ink);padding:6px 14px;border:1px solid var(--ink);border-radius:6px;font-size:15px}
+    display:flex;align-items:center;justify-content:center;font-size:20px;letter-spacing:.3em}
+  .batchflash.ok{opacity:1;transition:none;border:4px solid var(--ink)}
+  .batchflash.ok::after{content:"SAVED";background:var(--ink);color:var(--bg);padding:6px 14px}
+  .batchflash.bad{opacity:1;transition:none;border:4px dashed var(--ink)}
+  .batchflash.bad::after{content:"REJECTED, HOLD STILL";background:var(--bg);color:var(--ink);padding:6px 14px;border:1px solid var(--ink);font-size:14px;letter-spacing:.16em}
   .noisepanel .c{text-align:center;width:min(560px,90%)}
-  .noisepanel .c b{font-size:32px;font-weight:600;line-height:1;display:inline-block;
-    padding:6px 18px;margin-bottom:14px;border:1px solid var(--ink);border-radius:6px}
-  .noisepanel .c b.go{background:var(--accent);border-color:var(--accent);color:#0c1512}
+  .noisepanel .c b{font-size:clamp(32px,6vw,44px);font-weight:500;line-height:1;display:inline-block;
+    padding:6px 18px;margin-bottom:14px;border:1px solid var(--ink)}
+  .noisepanel .c b.go{background:var(--ink);color:var(--bg)}
   .noisepanel .c b.nogo{border-style:dashed}
-  .noisepanel pre{text-align:left;white-space:pre-wrap;word-break:break-word;font-family:var(--font);
-    font-size:12px;color:var(--ink-2);border:1px solid var(--line-2);border-radius:6px;padding:12px 14px;max-height:200px;overflow:auto;margin:0 0 16px}
-  .veil .box{max-width:400px;padding:24px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel);margin:16px}
-  .veil h2{margin:0 0 10px}
+  .noisepanel pre{text-align:left;white-space:pre-wrap;word-break:break-word;font-family:inherit;
+    font-size:12px;color:var(--ink-2);border:1px solid var(--line-2);padding:12px 14px;max-height:40vh;overflow:auto;margin:0 0 16px}
+  .veil .box{max-width:400px;padding:24px 28px;border:1px solid var(--ink);background:var(--bg);margin:16px}
+  .veil h2{font-weight:500;font-size:14px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 12px}
   .veil p{color:var(--ink-2);line-height:1.6;margin:0 0 18px}
   .warn{margin-top:14px;color:var(--ink);line-height:1.5}
   .warn:empty{display:none}
 
   /* ---------- Advanced ---------- */
-  details.adv{border:1px solid var(--line);border-radius:8px}
-  details.adv>summary{cursor:pointer;padding:14px 18px;font-size:15px;font-weight:600;list-style-position:inside}
+  details.adv>summary{cursor:pointer;list-style:none;padding:12px 20px;font-size:12px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--ink);display:flex;gap:12px;align-items:baseline}
+  details.adv>summary::-webkit-details-marker{display:none}
+  details.adv>summary::after{content:"+";margin-left:auto;font-size:14px}
+  details.adv[open]>summary::after{content:"\2212"}
   details.adv[open]>summary{border-bottom:1px solid var(--line)}
-  .advbody{display:flex;flex-direction:column;gap:22px;padding:18px}
+  .advbody{display:flex;flex-direction:column;gap:20px;padding:16px 20px 28px}
   .advgrp{display:flex;flex-direction:column;gap:10px}
-  .advgrp>h3{margin:0;font-size:13px;font-weight:600;color:var(--ink-2)}
+  .advgrp>h3{font-size:12px;font-weight:400;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
   .advrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
   .telem{display:flex;flex-wrap:wrap;gap:6px 24px;color:var(--ink-3)}
   .telem .mono{color:var(--ink)}
@@ -152,46 +175,47 @@
   .tpbody{display:grid;gap:8px}
   .touchbars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px}
   .tm{display:grid;grid-template-columns:88px minmax(0,1fr) 78px;align-items:center;gap:8px;color:var(--ink-3)}
-  .tm i{display:block;height:6px;border:1px solid var(--line-2);border-radius:3px;overflow:hidden}
+  .tm i{display:block;height:6px;border:1px solid var(--line-2)}
   .tm u{display:block;height:100%;width:0;background:var(--ink-3);text-decoration:none}
-  .tm b{font-weight:400;text-align:right;font-family:var(--font)}
+  .tm b{font-weight:500;text-align:right}
   .tm.on{color:var(--ink)}
-  .tm.on u{background:var(--accent)}
-  .tpstate{line-height:1.45;padding:6px 10px;border:1px solid var(--line-2);border-radius:6px;color:var(--ink-2)}
-  .tpstate[data-level="ok"]{border-color:var(--accent);color:var(--ink)}
+  .tm.on u{background:var(--ink)}
+  .tpstate{line-height:1.45;padding:5px 8px;border:1px solid var(--line-2);color:var(--ink-2)}
+  .tpstate[data-level="ok"]{border-color:var(--ink);color:var(--ink)}
   .tpstate[data-level="run"]{border-style:dashed;border-color:var(--ink);color:var(--ink)}
   .tpstate[data-level="warn"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   .tpnote{line-height:1.5;color:var(--ink-2);white-space:pre-line}
   .tpnote:empty{display:none}
   @media (max-width:560px){.touchbars{grid-template-columns:1fr}}
 
-  /* sensor plates */
+  /* sensor plates. grid-auto-rows:max-content is load-bearing: S0 spans every column, so the
+     implicit rows are uneven; without it the grid squeezes rows and clips the trace. */
   .cards{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;gap:12px;align-content:start}
-  .card{position:relative;border:1px solid var(--line-2);border-radius:8px;padding:12px 12px 14px}
+  .card{position:relative;border:1px solid var(--ink-3);padding:12px 12px 14px}
   #card0{grid-column:1 / -1}
-  .card.dead{border-color:var(--line)}
+  .card.dead{border-color:var(--line-2)}
   .card.dead .core{opacity:.4}
-  .card.bad{border:2px double var(--ink);padding:11px 11px 13px}   /* double rule = fault; readable without colour */
-  .card.live{border-color:var(--ink-3)}
+  .card.bad{border:3px double var(--ink);padding:10px 10px 12px}   /* double rule = fault; readable without colour */
+  .card.live{border-color:var(--ink)}
   .chead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:10px}
-  .cid{font-size:12px;color:var(--ink-3);border:1px solid var(--line-2);border-radius:4px;padding:0 4px}
-  .cname{font-weight:600;font-size:13px}
+  .cid{font-size:12px;color:var(--ink-3);border:1px solid var(--line-2);padding:0 4px}
+  .cname{font-weight:700;font-size:13px;letter-spacing:.14em}
   .chead .cflag{order:3;flex-basis:100%;font-size:12px;color:var(--ink);border-top:1px solid var(--line-2);padding-top:4px}
   .chead .cflag:empty{display:none}
   .blabel .cflag{font-size:12px;color:var(--ink)}
   .blabel .mag,.blabel .cflag{white-space:nowrap}
-  .cled{margin-left:auto;font-size:12px;color:var(--ink-3);white-space:nowrap}
-  .cled::before{content:"○ no data"}
+  .cled{margin-left:auto;font-size:12px;letter-spacing:.1em;color:var(--ink-3);white-space:nowrap}
+  .cled::before{content:"○ NO DATA"}
   .card.live .cled{color:var(--ink)}
-  .card.live .cled::before{content:"● live"}
-  .card.flag .cled::before{content:"▲ check"}
-  .card.bad .cled::before{content:"▲ fault"}
+  .card.live .cled::before{content:"● LIVE"}
+  .card.flag .cled::before{content:"▲ CHECK"}
+  .card.bad .cled::before{content:"▲ FAULT"}
   .card.bad .cled,.card.flag .cled{color:var(--ink)}
-  .blabel{font-size:12px;color:var(--ink-3);margin:9px 0 5px;display:flex;justify-content:space-between}
-  .blabel .mag{color:var(--ink-2);font-family:var(--font)}
-  .row{display:grid;grid-template-columns:14px 1fr 54px;align-items:center;gap:7px;height:16px}
-  .axl{font-size:12px;font-weight:600;text-align:center}
-  /* bar = a ruled channel with a centre tick, filled from the middle. The fill
+  .blabel{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:9px 0 5px;display:flex;justify-content:space-between}
+  .blabel .mag{color:var(--ink-2)}
+  .row{display:grid;grid-template-columns:14px 1fr 56px;align-items:center;gap:7px;height:16px}
+  .axl{font-size:12px;font-weight:700;text-align:center}
+  /* bar = a 1px-ruled channel with a centre tick, filled from the middle. The fill
      pattern encodes the axis: X solid, Y hatched, Z dotted, same grammar as the traces. */
   .bar{position:relative;height:6px;border:1px solid var(--line-2);overflow:hidden}
   .bar::after{content:"";position:absolute;left:50%;top:-1px;bottom:-1px;width:1px;background:var(--ink-3)}
@@ -200,121 +224,138 @@
   .bar.y i{background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 5px)}
   .bar.z i{background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 3px)}
   .bar.curl i{left:0}
-  .val{font-family:var(--font);font-size:12px;text-align:right;color:var(--ink)}
+  .val{font-size:12px;text-align:right;color:var(--ink)}
   .tracewrap{position:relative;margin-top:11px}
   canvas.trace{width:100%;height:52px;display:block;border:1px solid var(--line-2)}
   .tkey{position:absolute;right:4px;top:2px;font-size:12px;color:var(--ink-3);pointer-events:none}
-  .rpy{display:flex;gap:16px;margin-top:11px;padding-top:9px;border-top:1px solid var(--line);color:var(--ink-3);font-size:12px}
-  .rpy b{display:block;font-family:var(--font);font-size:13px;font-weight:500;margin-top:2px;color:var(--ink)}
+  .rpy{display:flex;gap:16px;margin-top:11px;padding-top:9px;border-top:1px solid var(--line);color:var(--ink-3);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+  .rpy b{display:block;font-size:13px;font-weight:500;margin-top:2px;color:var(--ink);letter-spacing:0}
   .card.legend{border-style:dashed;border-color:var(--line-2)}
-  .card.legend h3{margin:0 0 10px;font-size:13px;font-weight:600}
+  .card.legend h3{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
   .card.legend dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:12px;color:var(--ink-2)}
   .card.legend dt{color:var(--ink);white-space:nowrap}
   .card.legend dd{margin:0}
   .card.legend svg{display:block}
-  @media (min-width:900px){.cards{grid-template-columns:repeat(3,1fr)}}
-  @media (max-width:560px){.cards{grid-template-columns:1fr}.viewport{height:280px}}
+  @media (max-width:900px){
+    body{height:auto;min-height:100vh;overflow:auto}
+    main{grid-template-columns:1fr;flex:none}
+    .stage{border-right:0;border-bottom:1px solid var(--ink)}
+    .viewport{flex:none;height:56vh;min-height:300px}
+    .side{overflow:visible}
+    .titleblock{border-right:0;width:100%}
+    .hcell.hide-s{display:none}
+    .hcell{padding:6px 12px}
+  }
+  @media (max-width:560px){.cards{grid-template-columns:1fr}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="page">
-
 <header>
-  <span class="brand">Gestura</span>
-  <button class="primary" id="conn">Connect</button>
-  <div class="linkline">
-    <span class="dot" id="dot"></span><span class="status" id="status" role="status" aria-live="polite">not connected</span>
-    <span><span class="mono" id="thz">0</span> Hz</span>
-    <span>lost <span class="mono" id="tlossv"><span id="tloss">0.0</span>%</span></span>
-    <span>health <span class="mono" id="thealth" title="Self-healing status. OK = 40+ Hz and every sensor trusted. 'zero?' lists sensors that clipped or dropped a frame since their last zero: lay the hand flat and still for a second and auto re-zero fixes it. 're-zero' = it is doing that now.">—</span></span>
+  <div class="titleblock">
+    <div class="tb-name"><b>GESTURA</b><span>6-IMU LIVE</span></div>
   </div>
+  <div class="hcell link">
+    <span class="dot" id="dot"></span><span class="status" id="status" role="status" aria-live="polite">not connected</span>
+  </div>
+  <div class="hspace"></div>
+  <div class="hcell"><i>Rate</i><span class="v"><span id="thz">0</span> Hz</span></div>
+  <div class="hcell"><i>Loss</i><span class="v" id="tlossv"><span id="tloss">0.0</span>%</span></div>
+  <div class="hcell"><i>Health</i><span class="v" id="thealth" title="Self-healing status. OK = 40+ Hz and every sensor trusted. 'zero?' lists sensors that clipped or dropped a frame since their last zero: lay the hand flat and still for a second and auto re-zero fixes it. 're-zero' = it is doing that now.">—</span></div>
+  <button class="primary" id="conn">Connect</button>
 </header>
 <div class="fwbanner" id="fwbanner" role="alert"></div>
 
-<section class="viewport" aria-label="3D hand">
-  <canvas id="gl" aria-label="3D hand model, drag to orbit"></canvas>
-  <canvas id="triad" width="128" height="128" aria-hidden="true"></canvas>
-  <div class="hint">drag to orbit, wheel to zoom</div>
+<main>
+<section class="stage" aria-label="3D hand">
+  <div class="sechead"><b>Stage</b><span>frame: +X right, +Y up, +Z fingertips</span></div>
+  <div class="viewport">
+    <canvas id="gl" aria-label="3D hand model, drag to orbit"></canvas>
+    <canvas id="triad" width="128" height="128" aria-hidden="true"></canvas>
+    <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
+    <div class="hint">drag to orbit, wheel to zoom</div>
 
-  <div class="batchhint" id="batchhint">Armed. Hold the pose and press <b>Space</b> to save. <b>Esc</b> stops.</div>
-  <div class="batchflash" id="batchflash"></div>
+    <div class="batchhint" id="batchhint">Armed. Hold the pose and press <b>Space</b> to save. <b>Esc</b> stops.</div>
+    <div class="batchflash" id="batchflash"></div>
 
-  <div class="calbanner" id="calbanner">
-    <div class="c">
-      <div class="big" id="calcount">20</div>
-      <div class="lab" id="callab" aria-live="polite">Hold your hand flat and still</div>
-      <div class="sub" id="calsub">hand in the air, palm down, fingers straight and together, elbow on the table: hold still</div>
-      <div class="calbar"><i id="calfill"></i></div>
+    <div class="calbanner" id="calbanner">
+      <div class="c">
+        <div class="big" id="calcount">20</div>
+        <div class="lab" id="callab" aria-live="polite">Hold your hand flat and still</div>
+        <div class="sub" id="calsub">hand in the air, palm down, fingers straight and together, elbow on the table: hold still</div>
+        <div class="calbar"><i id="calfill"></i></div>
+      </div>
     </div>
-  </div>
 
-  <div class="noisepanel" id="noisePanel">
-    <div class="c">
-      <b>—</b>
-      <pre></pre>
-      <button id="noiseClose">Close</button>
+    <div class="noisepanel" id="noisePanel">
+      <div class="c">
+        <b>—</b>
+        <pre></pre>
+        <button id="noiseClose">Close</button>
+      </div>
     </div>
-  </div>
 
-  <div class="veil" id="veil">
-    <div class="box">
-      <h2>Connect the glove</h2>
-      <p>Switch the glove on and press Connect. Chrome or Edge on desktop is needed for Bluetooth.</p>
-      <button class="primary" id="conn2">Connect over Bluetooth</button>
-      <div class="warn" id="unsupported"></div>
+    <div class="veil" id="veil">
+      <div class="box">
+        <h2>Connect the glove</h2>
+        <p>Switch the glove on and press Connect. Chrome or Edge on desktop is needed for Bluetooth.</p>
+        <button class="primary" id="conn2">Connect over Bluetooth</button>
+        <div class="warn" id="unsupported"></div>
+      </div>
     </div>
   </div>
 </section>
 
-<ol class="steps">
-  <li class="step">
-    <div class="num">1</div>
-    <div class="sb">
-      <h2>Calibrate</h2>
-      <p>Hand in the air, palm down, fingers straight and together, elbow on the table. Hold still for 20 s.</p>
+<aside class="side">
+  <section class="step">
+    <div class="sechead"><b>01</b> Calibrate</div>
+    <div class="sbody">
+      <p>Palm down, fingers straight and together, elbow on the table. Hold still 20 s.</p>
       <div class="btnrow"><button id="cal" disabled>Calibrate</button></div>
     </div>
-  </li>
-  <li class="step">
-    <div class="num">2</div>
-    <div class="sb">
-      <h2>Noise check</h2>
-      <p>Keep the hand still. Press Record, wait 60 s, press Stop, then Check noise. Capture needs a GO.</p>
+  </section>
+
+  <section class="step">
+    <div class="sechead"><b>02</b> Noise check</div>
+    <div class="sbody">
+      <p>Hold still. Record 60 s, Stop, then Check noise. Capture needs a GO.</p>
       <div class="btnrow">
         <button class="rec" id="rec" disabled>● Record</button>
         <button id="noisecheck" disabled title="GO/NO-GO check on the current recorded buffer: stuck-frame and dropped-frame detection, per-sensor gyro bias and noise against the calibration thresholds, and a 50 s minimum-duration guard.">Check noise</button>
         <span class="result" id="noiseResult" data-level="none">No result yet</span>
       </div>
     </div>
-  </li>
-  <li class="step">
-    <div class="num">3</div>
-    <div class="sb">
-      <h2>Capture</h2>
+  </section>
+
+  <section class="step">
+    <div class="sechead"><b>03</b> Capture</div>
+    <div class="sbody">
       <div class="btnrow">
         <label class="ctrl" title="Phase 8 class set (protocol S05). Prompt mode walks 10 shuffled rounds over this set's classes.">Set <select id="batchSet" aria-label="Batch set"></select></label>
         <label class="ctrl" title="Session number, 1 to 99. Goes into the file name and the meta line.">Session <input type="number" id="batchSession" min="1" max="99" value="1" style="width:4.5em" aria-label="Batch session number"></label>
         <button id="batchToggle" disabled title="20 s calibration, then hold a pose and press Space to save each rep as a noise-reduced sample. Recalibrates for 5 s between reps to fight drift.">Start batch</button>
       </div>
       <div class="prompt" id="batchPrompt" role="status"></div>
-      <p>Hold the pose still and press <b>Space</b> to capture a rep. <span class="batchcount" id="batchCount">0 reps captured</span></p>
+      <p>Hold the pose and press <b>Space</b> to capture a rep. <span class="batchcount" id="batchCount">0 reps captured</span></p>
     </div>
-  </li>
-</ol>
+  </section>
 
-<section class="gridsec" aria-label="Reps per letter">
-  <h2>Reps per letter</h2>
-  <div class="batchgrid" id="batchgrid" title="Reps captured per label this session. A cell fills in once it reaches the coverage goal."></div>
-</section>
+  <section class="step" aria-label="Reps per letter">
+    <div class="sechead"><b>04</b> Letters</div>
+    <div class="sbody">
+      <div class="batchgrid" id="batchgrid" title="Reps captured per label this session. A cell fills in once it reaches the coverage goal."></div>
+    </div>
+  </section>
 
-<section class="gridsec" aria-label="Export">
-  <h2>Export</h2>
-  <div class="btnrow">
-    <button id="batchCsv" disabled>Export batch CSV</button>
-    <button id="newSession" title="Clears the reps in memory and the browser backup. Export first. Asks for a second click.">Start new session</button>
-  </div>
-</section>
+  <section class="step" aria-label="Export">
+    <div class="sechead"><b>05</b> Export</div>
+    <div class="sbody">
+      <div class="btnrow">
+        <button id="batchCsv" disabled>Export batch CSV</button>
+        <button id="newSession" title="Clears the reps in memory and the browser backup. Export first. Asks for a second click.">Start new session</button>
+      </div>
+    </div>
+  </section>
 
 <details class="adv" id="advanced">
   <summary>Advanced</summary>
@@ -326,7 +367,6 @@
         <span>gesture <span class="mono" id="gest">—</span></span>
         <span>throughput <span class="mono"><span id="tkb">0.0</span> KB/s</span></span>
         <span>bad frames <span class="mono" id="tbadv"><span id="tbad">0</span></span></span>
-        <span>frame: +X right, +Y up, +Z fingertips</span>
       </div>
     </div>
 
@@ -360,7 +400,6 @@
           <button data-v="accel" aria-pressed="false">accel trace</button>
         </div>
         <button id="csv" disabled>Export CSV</button>
-        <span class="ctrlnote">Record is in step 2. Export CSV saves the raw stream of that recording.</span>
       </div>
     </div>
 
@@ -392,8 +431,8 @@
 
   </div>
 </details>
-
-</div>
+</aside>
+</main>
 
 <script>
 "use strict";
