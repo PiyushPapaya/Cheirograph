@@ -41,7 +41,7 @@ def main():
     prof = tempfile.mkdtemp(prefix="chr_smoke_")
     try:
         open(tmp, "w", encoding="utf-8").write(src)
-        out = subprocess.run([chrome, "--headless=new", "--disable-gpu", "--window-size=1440,900",
+        out = subprocess.run([chrome, "--headless=new", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--window-size=1440,900",
                               "--virtual-time-budget=4000", "--user-data-dir=" + prof,
                               "--dump-dom", "file:///" + tmp.replace("\\", "/")],
                              capture_output=True, text=True, encoding="utf-8", timeout=90).stdout

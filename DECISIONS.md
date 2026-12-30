@@ -8,6 +8,8 @@ For what happened session by session, see [DOCUMENTATION.md](DOCUMENTATION.md). 
 
 | Date | Decision | Area |
 |---|---|---|
+| 2026-12-30 | [Hand-mount check from 30 deg/s, frozen during a batch](#2026-12-30--hand-mount-check-from-30-degs-frozen-during-a-batch) | Calibration |
+| 2026-12-30 | [Try the classifier in the dashboard before porting it](#2026-12-30--try-the-classifier-in-the-dashboard-before-porting-it) | ML |
 | 2026-12-30 | [Batch Capture: a finger dropout flags the rep, it no longer blocks](#2026-12-30--batch-capture-a-finger-dropout-flags-the-rep-it-no-longer-blocks) | Data |
 | 2026-12-30 | [Space waits for a still moment, the gate stays at 3 deg/s](#2026-12-30--space-waits-for-a-still-moment-the-gate-stays-at-3-degs) | Data |
 | 2026-12-16 | [Start data collection with five gestures (A B L V Y)](#2026-12-16--start-data-collection-with-five-gestures-a-b-l-v-y) | Data |
@@ -238,6 +240,20 @@ For what happened session by session, see [DOCUMENTATION.md](DOCUMENTATION.md). 
 ---
 
 ## Decisions
+
+### 2026-12-30 | Hand-mount check from 30 deg/s, frozen during a batch
+
+**Options:** (a) Keep counting only samples where the hand turns faster than 60 deg/s. (b) 40. (c) 30, with at least 20 deg/s in the plane that shows the angle.
+**Choice:** (c). The angle also stays fixed while reps wait for export, and Start new session asks for a new check.
+**Why:** Batch Capture is locked until the check passes. Two of the three recorded hand turns never passed at 60 (one peaked at 80 deg/s), so a session could have got stuck there. At 40 one still failed. At 30 all three pass, the measured angle moves by less than 1 deg on the two 2026-12-16 runs, and none of the other stages or the still, fist, single-finger and spread motion tests set it off (`tools/verify_mount_turn.mjs`).
+**Cost:** Slower samples are noisier. After a slow turn the first angle can be several degrees off until more samples come in, and during a batch it no longer corrects itself. That only touches `quat`, `dir` and the 3D hand, not the gravity features.
+
+### 2026-12-30 | Try the classifier in the dashboard before porting it
+
+**Options:** (a) Go from the Python score straight to C++ on the glove. (b) Run the exported model in the dashboard first.
+**Choice:** (b). The dashboard loads the JSON and shows the letter. Moving hands get no letter (gyro std over 8 deg/s on any sensor).
+**Why:** Leave-one-session-out only scores held reps. Live use also has everything in between. On the recorded run the model had not seen, a threshold on the probability alone was not enough: between poses it still named a letter in over 90 % of the looks. With the motion gate: 0 of 115 looks at a clearly moving hand, 98 % right on held poses, none wrong.
+**Cost:** A third copy of the feature math (Python, JS, later C++). `tools/verify_letter_model.mjs` pins the first two together. A still hand in a shape that is no letter can still get one, until `REST` is trained.
 
 ### 2026-12-30 | Batch Capture: a finger dropout flags the rep, it no longer blocks
 

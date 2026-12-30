@@ -31,7 +31,7 @@ function load() {   // a fresh page, same localStorage
     device: { gatt: { connected: true } }, deviceName: "HandRig-6IMU-v6", lastMask: 0x7F, guided: null, selfT: null, linkHz: 50,
     mountChecked: true, mountTiltDeg: 0, handMount: 0, DEG: Math.PI / 180, HEAL_MIN_HZ: 40, HEAL_TILT_OK_DEG: 4, DASH_VERSION: "test",
     CAL_INITIAL_MS: 1, CAL_RECAL_MS: 1, scriptHash: () => "x", r3: (v) => +v.toFixed(4), meanQuat: () => [1, 0, 0, 0],
-    sensorTrusted: () => true, setStatus() {}, updateButtons() {}, cancelCalibration() {}, clearTimeout: (id) => { if (id) env.timers[id - 1] = null; }, setTimeout: (f, ms) => { env.timers.push({ f, ms }); return env.timers.length; }, timers: [],
+    sensorTrusted: () => true, resetMountCheck() {}, setStatus() {}, updateButtons() {}, cancelCalibration() {}, clearTimeout: (id) => { if (id) env.timers[id - 1] = null; }, setTimeout: (f, ms) => { env.timers.push({ f, ms }); return env.timers.length; }, timers: [],
     S: Array.from({ length: 6 }, () => ({ bias: [0, 0, 0], noise: [0, 0, 0], calUp: null, alive: true, bad: false, last: 1000, tiltErr: 0, clipT: -1e9, dropT: -1e9, zeroT: 0, rel: {},
       rawHist: Object.fromEntries(["ax", "ay", "az", "gx", "gy", "gz"].map((k) => [k, Array(30).fill(0)])), relHist: Array(30).fill([1, 0, 0, 0]) })),
   };

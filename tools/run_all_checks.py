@@ -18,11 +18,13 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import unquote
 
-WORKERS = 4   # scripts at a time: each one is its own process, so threads are enough to wait on them
+WORKERS = 4   # processes at a time. Each check is its own process, so threads are enough to wait on them
+SLOTS = threading.Semaphore(WORKERS)
 
 ROOT = Path(__file__).resolve().parent.parent
 TOOLS = ROOT / "tools"
@@ -38,7 +40,8 @@ MIRROR = {".csv": "csv", ".json": "csv", ".ino": "firmware", ".cpp": "firmware",
 
 
 def run(cmd):
-    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    with SLOTS:
+        p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     return p.returncode, (p.stdout + p.stderr)
 
 
@@ -59,7 +62,7 @@ def check_md5():
 def check_scripts(pattern, launcher, skip=()):
     scripts = [f for f in sorted(TOOLS.glob(pattern)) if f.name not in skip]
     n, fails = len(scripts), []
-    with ThreadPoolExecutor(WORKERS) as pool:
+    with ThreadPoolExecutor(len(scripts) or 1) as pool:
         results = list(pool.map(lambda f: run(launcher + [str(f)]), scripts))
     for f, (rc, out) in zip(scripts, results):
         if rc != 0:
@@ -129,13 +132,19 @@ def main():
             print(f"       {g}")
         results.append(ok)
 
-    add("dashboard copies (md5)", check_md5())
-    add("verify_*.mjs", check_scripts("verify_*.mjs", ["node"], skip=("verify_touch_js.mjs",)))
-    add("verify_*.py", check_scripts("verify_*.py", [sys.executable]))
-    add("synthetic batch + check_dataset", check_synthetic())
-    add("train_classifier --selftest", check_classifier())
-    add("markdown links", check_links(files))
-    add("Data/ mirror", check_mirror(files))
+    # The .py group first: it holds the slowest script (the browser session). SLOTS keeps the load at WORKERS.
+    with ThreadPoolExecutor(4) as pool:
+        py = pool.submit(check_scripts, "verify_*.py", [sys.executable])
+        cls = pool.submit(check_classifier)
+        syn = pool.submit(check_synthetic)
+        mjs = pool.submit(check_scripts, "verify_*.mjs", ["node"], ("verify_touch_js.mjs",))
+        add("dashboard copies (md5)", check_md5())
+        add("markdown links", check_links(files))
+        add("Data/ mirror", check_mirror(files))
+        add("verify_*.mjs", mjs.result())
+        add("verify_*.py", py.result())
+        add("synthetic batch + check_dataset", syn.result())
+        add("train_classifier --selftest", cls.result())
     sys.exit(0 if all(results) else 1)
 
 

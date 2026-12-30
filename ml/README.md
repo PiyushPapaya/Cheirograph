@@ -17,6 +17,8 @@ Everything for the classifier: the dataset, Edge Impulse exports, and model note
 
 ## Pipeline
 
+Short version: `python tools/after_session.py` after every session. It runs steps 1 and 2, trains a logistic regression and writes `ml/out/letter_model.json` for the dashboard. The long version:
+
 1. Collect data with the dashboard and run [`tools/check_dataset.py`](../tools/check_dataset.py) on every export.
 2. Get a baseline first with [`tools/train_baseline.py`](../tools/train_baseline.py) (kNN). It compares three feature sets:
    - `quat`: 5 relative quaternions, 20 numbers

@@ -140,6 +140,10 @@
   .batchhint{position:absolute;top:22px;right:30px;font-size:12px;letter-spacing:.06em;
     display:none;z-index:2;background:var(--ink);color:var(--bg);padding:3px 8px}
   .batchhint.show{display:block}
+  .letterout{position:absolute;left:30px;top:22px;display:none;text-align:center;background:var(--bg);border:1px solid var(--ink);padding:8px 16px;min-width:110px}
+  .letterout.show{display:block}
+  .letterout b{display:block;font-size:72px;line-height:1.05;font-weight:700}
+  .letterout span{font-size:12px;color:var(--ink-2)}
   .batchflash{position:absolute;inset:0;pointer-events:none;z-index:9;opacity:0;transition:opacity .18s;
     display:flex;align-items:center;justify-content:center;font-size:20px;letter-spacing:.3em}
   .batchflash.ok{opacity:1;transition:none;border:4px solid var(--ink)}
@@ -279,6 +283,7 @@
 
     <div class="batchhint" id="batchhint">Armed. Hold the pose and press <b>Space</b> to save. <b>Backspace</b> undoes the last rep, <b>Esc</b> stops.</div>
     <div class="batchflash" id="batchflash"></div>
+    <div class="letterout" id="letterOut" aria-label="Live letter"><b>·</b><span></span></div>
 
     <div class="calbanner" id="calbanner">
       <div class="c">
@@ -392,6 +397,15 @@
         <label class="ctrl" title="Load the JSON written by tools/train_touch.py. The gesture readout then lists which fingers touch the thumb. Once Guided calibration has run, its templates take over.">touch model file <input type="file" id="touchModelFile" accept=".json,application/json" aria-label="Load touch model"></label>
         <button id="resetAccOff" title="Forget the accel offsets the dashboard learned and saved in this browser. Back to the built-in values (only the pinky has one).">Reset learned accel offsets</button>
         <span class="ctrlnote">Curl one finger slowly: pick the curl sign where its % rises. Swing the thumb away from the index: pick the model hand where it moves away too. Display only, exports are unaffected.</span>
+      </div>
+    </div>
+
+    <div class="advgrp">
+      <h3>Letter model</h3>
+      <div class="advrow">
+        <label class="ctrl" title="Load the JSON written by tools/after_session.py or tools/train_classifier.py --export. The letter shows on the stage while no batch runs. A dot means the model is not sure enough.">letter model file <input type="file" id="letterModelFile" accept=".json,application/json" aria-label="Load letter model"></label>
+        <button id="letterModelOff" disabled>Remove model</button>
+        <span class="ctrlnote" id="letterStatus" role="status">No model loaded.</span>
       </div>
     </div>
 
@@ -1465,7 +1479,7 @@ let guided=null,guidedTimer=null,touchTemplates=[],tplOn={},selfT=null,selfTimer
 // off. tplEpoch is the zeroEpoch they were learned under.
 let zeroEpoch=0,tplEpoch=0,tplFrom=null;
 let runRec=null;   // the black box of the last guided run (and the self-test after it)
-const DASH_VERSION="batch: reject reasons, wait for still, undo, finger dropouts flagged per row · 2026-12-30";
+const DASH_VERSION="batch: reject reasons, wait for still, undo, finger dropouts flagged per row, live letter model · 2026-12-30";
 const elText=(id,t)=>{document.getElementById(id).textContent=t;};
 const relMs=now=>now-runRec.t0;
 // ---- errors: kept for the page and, if a run exists, in its log too
@@ -2063,7 +2077,7 @@ function parseFrame(f){
     // exactly as re-interpretable as the freeform raw CSV export, per the firmware's own
     // "raw stays reinterpretable" convention (see 08_ble_dashboard.ino SENSOR AXES note).
     pushBatchRaw(st,ax,ay,az,gx,gy,gz);
-    if(batchActive)pushBatchRel(st,sid);
+    if(batchActive||LETTER_MODEL)pushBatchRel(st,sid);
   }
   if(rr)bbFrame(rr.bb,t,mask,rr.row);
   if(recRow){
@@ -2194,7 +2208,8 @@ function healRezero(dt){
 // psi about up (Y): f = Ry(psi) h, with Ry: x' = c x + s z, z' = -s x + c z. Only the
 // in-plane parts (x, z) see psi. The least-squares psi over many samples has a closed
 // form (2D Procrustes): psi = atan2( sum(hz fx - hx fz), sum(hx fx + hz fz) ).
-// A sample counts only when the hand turns fast (> 60 deg/s), the four long fingers
+// A sample counts only when the hand turns (> 30 deg/s; it was 60 until 2026-12-30, but two of the
+// three recorded hand turns never got there, and 30 gives the same angle within 1 deg), the four long fingers
 // agree with each other (each within 30 % of their mean) and with the hand in size
 // (ratio 0.7-1.3), and nothing clips. A fist or a single finger fails those tests, so
 // finger motion can't teach it a wrong angle. The thumb is left out, it moves on its own.
@@ -2225,7 +2240,7 @@ function healRezero(dt){
 // gets rel_h'.
 // v2: psi is now measured after the tilt correction, so v1 angles are not comparable
 const MOUNT_KEY="gestura_hand_mount_v2";
-const MOUNT_TAU_S=20, MOUNT_MIN_DPS=60, MOUNT_MIN_N=40, MOUNT_MIN_R=0.85, MOUNT_APPLY_DEG=3;
+const MOUNT_TAU_S=20, MOUNT_MIN_DPS=30, MOUNT_MIN_PLANE_DPS=20, MOUNT_MIN_N=40, MOUNT_MIN_R=0.85, MOUNT_APPLY_DEG=3;
 const mountQ=new THREE.Quaternion(), mountQi=new THREE.Quaternion(), mountT=new THREE.Quaternion();
 let handMount=0, mountChecked=false, mountTiltDeg=0;   // mountChecked: the fit agreed at least once since page load
 function setHandMount(psi){
@@ -2252,7 +2267,10 @@ try{   // last session's angle as the starting guess, only if it was learned for
   if(v&&v.remap===REMAP_OF[0]&&Number.isFinite(v.psi)&&Math.abs(v.psi)<=2*Math.PI)setHandMount(v.psi);
 }catch(e){}
 const mountFit={sxy:0,sdot:0,w:0,n:0};
+// The glove came off (new session): the XIAO can sit differently now, so the check has to pass again.
+function resetMountCheck(){mountChecked=false;mountFit.sxy=mountFit.sdot=mountFit.w=mountFit.n=0;}
 function learnMount(dt){
+  if(mountChecked&&(batchActive||batchRows.length))return;   // one mount angle per file, like the accel offsets
   const f=mountFit, lam=Math.exp(-dt/MOUNT_TAU_S);
   f.sxy*=lam;f.sdot*=lam;f.w*=lam;f.n*=lam;
   const h=S[0]; if(!h.calibrated||h.bad||!h.alive)return;
@@ -2268,7 +2286,7 @@ function learnMount(dt){
   if(mm<0.7*hm||mm>1.3*hm)return;
   if(fs.some(st=>Math.hypot(st.gc[0]-m[0],st.gc[1]-m[1],st.gc[2]-m[2])>0.3*mm))return;
   const hx=hg[0],hz=hg[2],fx=m[0],fz=m[2];
-  if(Math.hypot(hx,hz)<30)return;   // a pure turn about up says nothing about psi
+  if(Math.hypot(hx,hz)<MOUNT_MIN_PLANE_DPS)return;   // a pure turn about up says nothing about psi
   f.sxy+=hz*fx-hx*fz; f.sdot+=hx*fx+hz*fz; f.w+=Math.hypot(hx,hz)*Math.hypot(fx,fz); f.n++;
   if(f.n<MOUNT_MIN_N||Math.hypot(f.sxy,f.sdot)<MOUNT_MIN_R*f.w)return;
   const psi=Math.atan2(f.sxy,f.sdot);
@@ -2509,7 +2527,7 @@ function finishCalibration(){
     runRec.cal.push({ms:Math.round(performance.now()-runRec.t0),kind,sensors:calRows,...(rejected?{rejected}:{})});
     bbLog("calibration",{kind,bad:calRows.filter(r=>r.bad).map(r=>META[r.id].name+": "+r.flag),n:calRows.map(r=>r.n)});
   }
-  if(!recal&&!mountChecked)setStatus(`calibrated${mountTiltDeg>15?` · XIAO sits tipped ${mountTiltDeg.toFixed(0)}°, corrected`:""} · now tilt and roll the whole hand, fingers straight, ~2 s: checks how the XIAO sits`);
+  if(!recal&&!mountChecked)setStatus(`calibrated${mountTiltDeg>15?` · XIAO sits tipped ${mountTiltDeg.toFixed(0)}°, corrected`:""} · now tilt and roll the whole hand, fingers straight, until HEALTH says OK: checks how the XIAO sits`);
   calState="done";
   clearInterval(calTimer);
   document.getElementById("calbanner").classList.remove("show");
@@ -2960,7 +2978,7 @@ function batchBlock(label){
   if(lost.length)return {why:names(lost)+" lost track: Esc, then Start batch (recalibrates)"};
   // the hand IMU's mount angle has to be checked against the fingers once after a page load
   // (velcro: it can sit differently every time, see learnMount). HEALTH says "turn hand".
-  if(!mountChecked)return {why:"tilt and roll the whole hand for 2 s, fingers straight"};
+  if(!mountChecked)return {why:"tilt and roll the whole hand, fingers straight, until HEALTH says OK"};
   if(META.some(m=>now-S[m.id].dropT<BATCH_DROP_CLEAR_MS))return {why:"sensor just came back",wait:true};
   if(!META.every(m=>{const st=S[m.id],rh=st.rawHist;return rh&&rh.gx.length>=BATCH_MIN_SAMPLES&&st.relHist&&st.relHist.length>=BATCH_MIN_SAMPLES;}))
     return {why:"not enough samples yet",wait:true};
@@ -3236,6 +3254,7 @@ function startNewSession(){
   batchRows=[];batchRepCounts={};batchSess=null;sessionStartedAt=null;
   promptPlan=[];promptIdx=0;promptKey=null;
   clearPersistedBatchRows();
+  resetMountCheck();
   const f=document.getElementById("batchSession"), last=lastSession();
   if(had||(last&&last.number===Number(f.value)))f.value=clampSession(Number(f.value)+1);   // also after a reload, when only the export is remembered
   updateBatchUI();
@@ -3277,6 +3296,90 @@ function exportBatchCSV(){
   clearPersistedBatchRows();
   updateBatchUI();
 }
+
+// ===== letter model =====
+// Runs a classifier from tools/train_classifier.py live, on the same ~0.6 s window a batch rep is made
+// from (median raw accel, mean hand-relative quaternion). Every function here is the JS twin of one in
+// train_baseline.py / train_classifier.py. tools/verify_letter_model.mjs compares the two on real frames.
+let LETTER_MODEL=null;
+const LETTER_KEY="gestura_letterModel_v1", LETTER_HEADING=["quat","dir","curl","T3"];
+const LETTER_DIMS={quat:20,dir:15,curl:5,T3:3,G18:18,G18z:18,Ghand:3,P5:5,R5:5};
+function validLetterModel(m){
+  if(!m||m.schema!==1||typeof m.features!=="string"||!Array.isArray(m.classes)||m.classes.length<2)return false;
+  const D=m.features.split("+").reduce((s,k)=>s+(Object.hasOwn(LETTER_DIMS,k)?LETTER_DIMS[k]:NaN),0), C=m.classes.length;
+  const vec=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite), mat=(v,r,c)=>Array.isArray(v)&&v.length===r&&v.every(x=>vec(x,c));
+  if(!m.classes.every(c=>typeof c==="string")||!vec(m.mean,D)||!vec(m.std,D)||!m.std.every(v=>v>0)||!Number.isFinite(m.tau)||!Number.isFinite(m.margin))return false;
+  if(m.kind==="logreg")return mat(m.W,C,D)&&vec(m.b,C);
+  const H=Array.isArray(m.b1)?m.b1.length:0;
+  return m.kind==="mlp"&&H>0&&mat(m.W1,H,D)&&vec(m.b1,H)&&mat(m.W2,C,H)&&vec(m.b2,C);
+}
+// Rotation of v by the shortest arc that takes the unit vector u onto +Y (shortest_arc_to_y).
+function arcToY(u,v){
+  let q=[0,1,0,0];
+  if(u[1]>=-0.9999){const n=Math.hypot(1+u[1],u[2],u[0]);q=[(1+u[1])/n,-u[2]/n,0,u[0]/n];}
+  return qRot(q,v);
+}
+// Angle in deg of the finger against the hand about a model axis, from the two up vectors (rel_angle).
+function upAngle(h,f,i,j){
+  if(Math.hypot(h[i],h[j])<0.3||Math.hypot(f[i],f[j])<0.3)return 0;
+  return Math.atan2(f[i]*h[j]-f[j]*h[i],f[i]*h[i]+f[j]*h[j])/DEG;
+}
+// acc: 6 raw accels in g (sensor frame), quats: 6 hand-relative quaternions (w,x,y,z),
+// off: the 6 accel offsets, calUp: 6 up vectors from the calibration (or null).
+function letterFeatures(kind,acc,quats,off,calUp){
+  const unit=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
+  const g=acc.map((a,s)=>unit(applyRemap(REMAP_OF[s],a.map((v,k)=>v-off[s][k]))));
+  const d=quats.slice(1).map(([w,x,y,z])=>[2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y)]);
+  const f=g.slice(1);
+  const part={quat:()=>quats.slice(1).flat(),dir:()=>d.flat(),curl:()=>d.map(v=>v[1]),T3:()=>d[0],
+    G18:()=>g.flat(),Ghand:()=>g[0],
+    G18z:()=>g.flatMap((v,s)=>calUp&&calUp[s]?arcToY(unit(calUp[s]),v):v),
+    P5:()=>f.map(v=>upAngle(g[0],v,1,2)),R5:()=>f.map(v=>upAngle(g[0],v,0,1))};
+  return kind.split("+").flatMap(k=>part[k]());
+}
+function letterProbs(m,x){
+  const z=x.map((v,i)=>(v-m.mean[i])/m.std[i]);
+  const layer=(W,b,v)=>W.map((r,i)=>r.reduce((s,w,k)=>s+w*v[k],b[i]));
+  const s=m.kind==="logreg"?layer(m.W,m.b,z):layer(m.W2,m.b2,layer(m.W1,m.b1,z).map(v=>Math.max(0,v)));
+  const top=Math.max(...s), e=s.map(v=>Math.exp(v-top)), sum=e.reduce((a,v)=>a+v,0);
+  return e.map(v=>v/sum);
+}
+// {label, p, ok}: ok is the same accept rule as in training, top >= tau and top - second >= margin.
+function letterDecide(m,probs){
+  const o=probs.map((p,i)=>[p,i]).sort((a,b)=>b[0]-a[0]);
+  return {label:m.classes[o[0][1]],p:o[0][0],ok:o[0][0]>=m.tau&&o[0][0]-o[1][0]>=m.margin};
+}
+// A hand on its way from one letter to the next passes through shapes the model never saw and is often
+// sure about them, so a probability threshold alone can't stop it. Moving hands get no letter. Looser
+// than the 3 deg/s of a batch rep: on the recorded runs 98 to 99 % of the looks at a held pose pass 8.
+const LETTER_STILL_DPS=8;
+// Reads the live windows. Returns {why} when there is nothing sound to classify.
+function letterNow(now){
+  if(!META.every(m=>{const st=S[m.id];return st.alive&&!st.bad&&now-st.last<400;}))return {why:"no data"};
+  if(!META.every(m=>S[m.id].calibrated)||calState==="run")return {why:"calibrate first"};
+  // a model that uses headings needs the hand mount checked, exactly like the reps it was trained on
+  if(!mountChecked&&LETTER_MODEL.features.split("+").some(k=>LETTER_HEADING.includes(k)))return {why:"turn hand"};
+  const full=META.every(m=>{const st=S[m.id];return now-st.dropT>=BATCH_DROP_CLEAR_MS&&st.rawHist&&st.rawHist.ax.length>=BATCH_MIN_SAMPLES&&st.relHist&&st.relHist.length>=BATCH_MIN_SAMPLES;});
+  if(!full)return {why:"filling"};
+  if(META.some(m=>{const rh=S[m.id].rawHist;return Math.max(windowStd(rh.gx),windowStd(rh.gy),windowStd(rh.gz))>LETTER_STILL_DPS;}))return {why:"moving"};
+  const acc=META.map(m=>["ax","ay","az"].map(k=>median(S[m.id].rawHist[k]))), q=META.map(m=>meanQuat(S[m.id].relHist));
+  return letterDecide(LETTER_MODEL,letterProbs(LETTER_MODEL,letterFeatures(LETTER_MODEL.features,acc,q,ACC_OFFSET,META.map(m=>S[m.id].calUp))));
+}
+function drawLetter(now){
+  const el=document.getElementById("letterOut"), on=!!LETTER_MODEL&&linkUp&&!batchActive;   // hidden in a batch: seeing the guess would bias how the pose is held
+  el.classList.toggle("show",on);
+  if(!on)return;
+  const r=letterNow(now);
+  setText(el.children[0],r.ok?r.label:"·");
+  setText(el.children[1],r.why||`${r.label} ${Math.round(100*r.p)} %`);
+}
+function setLetterModel(m,note){
+  LETTER_MODEL=m;
+  S.forEach(st=>{st.relHist=[];});   // not filled while no model was loaded
+  document.getElementById("letterModelOff").disabled=!m;
+  document.getElementById("letterStatus").textContent=m?`${m.classes.join(" ")} · ${m.features}, ${m.kind}, ${(m.trainedOn||[]).length} session(s)${note||""}`:"No model loaded.";
+}
+// ===== end letter model =====
 
 document.addEventListener("keydown",e=>{
   if(e.code==="Escape"&&(guided||selfT)){if(guided)cancelGuided("guided calibration stopped"+(touchTemplates.length?"; the earlier touch templates are still in use":""));else cancelSelf("self-test stopped");return;}
@@ -3495,6 +3598,8 @@ function refreshOnce(){
     ge.classList.toggle("hl",GESTURE.active);
   }
 
+  drawLetter(now);
+
   const dt=now-winT;
   if(dt>=500){
     linkHz=framesWin*1000/dt;
@@ -3502,7 +3607,7 @@ function refreshOnce(){
     const connected=!!(device&&device.gatt&&device.gatt.connected);
     if(connected&&linkHz>0){LINK.hzSum+=linkHz;LINK.hzN++;}
     const untrusted=META.filter(m=>S[m.id].calibrated&&!S[m.id].bad&&!sensorTrusted(S[m.id])).map(m=>m.name.toLowerCase());
-    const health=!connected?"—":linkHz<HEAL_MIN_HZ?"slow link":rezeroActive?"re-zero":untrusted.length?"zero? "+untrusted.join(","):!mountChecked&&S[0].calibrated?"turn hand":"OK";
+    const health=!connected?"—":linkHz<HEAL_MIN_HZ?"slow link":rezeroActive?"re-zero":untrusted.length?"zero? "+untrusted.join(","):!mountChecked&&S[0].calibrated?"turn hand "+Math.min(99,Math.round(100*mountFit.n/MOUNT_MIN_N))+"%":"OK";
     setText(document.getElementById("thealth"),health);
     document.getElementById("thealth").classList.toggle("warnv",connected&&health!=="OK"&&health!=="re-zero");
     document.getElementById("tkb").textContent=(bytesWin/dt).toFixed(1);
@@ -3587,6 +3692,18 @@ document.getElementById("batchPromptOn").addEventListener("change",updateBatchUI
 document.getElementById("batchSet").addEventListener("change",updateBatchUI);
 document.getElementById("batchTopup").addEventListener("input",updateBatchUI);
 document.getElementById("newSession").addEventListener("click",startNewSession);
+document.getElementById("letterModelFile").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f)return;
+  f.text().then(txt=>{
+    const m=JSON.parse(txt);
+    if(!validLetterModel(m))throw new Error("wrong shape");
+    setLetterModel(m);
+    try{localStorage.setItem(LETTER_KEY,JSON.stringify(m));}catch(err){}
+  }).catch(()=>{document.getElementById("letterStatus").textContent="ERROR: not a letter model JSON";});
+  e.target.value="";   // so the same file can be picked again after retraining
+});
+document.getElementById("letterModelOff").addEventListener("click",()=>{setLetterModel(null);try{localStorage.removeItem(LETTER_KEY);}catch(e){}});
+try{const m=JSON.parse(localStorage.getItem(LETTER_KEY)||"null");if(validLetterModel(m))setLetterModel(m," · from last time");}catch(e){}
 document.getElementById("batchUndo").addEventListener("click",e=>{undoLastRep();e.target.blur();});   // blur: the next Space must capture, not click Undo again
 document.querySelectorAll("#traceview button").forEach(b=>{
   b.addEventListener("click",()=>{

@@ -12,7 +12,7 @@ Glove on the left hand, mouse and keyboard with the right hand.
 ## Steps
 
 1. **Connect.** The status line should show about 50 Hz and lost near 0 %.
-2. **Calibrate.** Elbow on the table, hand in the air, palm down, fingers straight and together. Press Calibrate and hold still for 20 s. Then tilt and roll the whole hand for about 2 s when the dashboard asks.
+2. **Calibrate.** Elbow on the table, hand in the air, palm down, fingers straight and together. Press Calibrate and hold still for 20 s. Then tilt and roll the whole hand, fingers straight, until HEALTH goes from `turn hand 40%` to `OK` (2 to 10 s, faster turns count sooner).
 3. **Noise check.** Same pose, hand still. Press Record, wait 60 s, press Stop, then press Check noise. Capture needs a GO. On NO-GO, calibrate again and repeat.
 4. **Capture.** Check the set (`FIVE`) and the session number. Press Start batch. It calibrates once more: same pose as in step 2, palm down, hold still for 20 s. Then for each prompt:
    1. Form the letter shown, in the posture shown.
@@ -52,11 +52,13 @@ Glove on the left hand, mouse and keyboard with the right hand.
 ## After (done on the computer)
 
 ```
-python tools/check_dataset.py ml/dataset/raw/
-python tools/train_baseline.py ml/dataset/raw/        # from 2 sessions: leave-one-session-out
-python tools/train_classifier.py ml/dataset/raw/ --features <best set from train_baseline> --model logreg
+python tools/after_session.py
 ```
 
-Look at the warnings of `check_dataset.py` right after the session, while you still remember it. "rep V#4 looks like L" means the wrong shape was probably held.
+It checks every file, compares the feature sets, writes `ml/out/confusion.png` and trains `ml/out/letter_model.json`. With one session there is no honest score yet, only a model.
+
+To see it live: dashboard, Advanced, Letter model, pick `ml/out/letter_model.json`. Calibrate, turn the hand, then hold a letter. A dot means moving or not sure. It is hidden while a batch runs, so the guess can't influence how you hold the pose.
+
+Look at the warnings of the check right after the session, while you still remember it. "rep V#4 looks like L" means the wrong shape was probably held.
 
 Don't fix the feature set in advance. On the replayed guided holds `quat` and `G18` beat `G18z` (100 % and 100 % vs 89 %), but that was one hand attitude. The letters with their five postures decide.

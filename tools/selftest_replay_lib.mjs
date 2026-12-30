@@ -47,7 +47,7 @@ const THREE={Quaternion,Vector3};`;
 // (a replayed hold is too short for one), timers run when the test calls runTimers().
 const BATCH_STUBS = `
 let SAVED=null; const TIMERS=[], window={}, DISPLAY={}, DASH_VERSION="replay", CAL_INITIAL_MS=1, CAL_RECAL_MS=1;
-let device=null,deviceName="replay";
+let device=null,deviceName="replay",linkUp=true;
 function setTimeout(f,ms){if(ms===100)TIMERS.push(f);return 1;} function clearTimeout(){} function scriptHash(){return "x";}
 function downloadCSV(text,name){SAVED={text,name};} function startCalibration(ms,done){done();} function cancelCalibration(){}`;
 
@@ -77,7 +77,7 @@ export function loadPage(file = join(here, "handrig_dashboard.html"), { batch = 
     grab(/\/\/ ===== hand kinematics =====[\s\S]*?\/\/ ===== end hand kinematics =====/),
     grab(/\/\/ ===== touch detection =====[\s\S]*?\/\/ ===== end touch detection =====/),
     ...["applyRemap", "parseFrame", "healStillness", "healBeta", "healRezero", "learnAccOffset", "solve4",
-      "learnMount", "setHandMount", "setMountTilt", "finishCalibration", "refHeading", "alignHeadings",
+      "learnMount", "resetMountCheck", "setHandMount", "setMountTilt", "finishCalibration", "refHeading", "alignHeadings",
       ...(batch ? [] : ["handRelQuat"]), "touchDirs", "touchMeter", "activeTouches"].map(fn),
     batch ? script.slice(script.indexOf("// ===== batch capture ====="),
       script.indexOf('document.addEventListener("keydown"', script.indexOf("function exportBatchCSV(){"))) : "",
@@ -97,20 +97,21 @@ const BB=[],STATUS=[];
 let scaleWarned=false,dogSeen=false,lastMask=0;
 let runRec=null,lastSeq=-1,lostWin=0,totWin=0,framesWin=0,lastT=0,recording=false,recFrames=[];
 let calState="idle",calKind="initial",calAcc=null,calTimer=null,calOnDone=null,guided=null,selfT=null;
-${batch ? BATCH_STUBS : "let batchActive=false,batchRows=[];function pushBatchRaw(){} function pushBatchRel(){}"}
+${batch ? BATCH_STUBS : "let batchActive=false,batchRows=[],LETTER_MODEL=null;function pushBatchRaw(){} function pushBatchRel(){}"}
 let touchTemplates=[],tplOn={},TOUCH_MODEL=null,touchOn=[],zeroEpoch=0;
 
 function pushHist(){} function bbFrame(){} function setStatus(t){STATUS.push(t);} function updateButtons(){} function clearInterval(){}
 function bbLog(t,d){BB.push([t,d]);}`;
-  const batchApi = batch ? `,arm(set,nn){linkHz=50;batchActive=true;batchState="armed";document.getElementById("batchSet").value=set;document.getElementById("batchSession").value=nn;},setLabel(l){document.getElementById("batchLabel").value=l;},cap:captureBatchSample,undo:undoLastRep,
-  block:batchBlock,rows:()=>batchRows,meta:batchMeta,exportCsv(){batchActive=false;exportBatchCSV();return SAVED;},runTimers(){const t=TIMERS.splice(0);t.forEach(f=>f());},
-  mountOk(v){if(v!==undefined)mountChecked=v;return mountChecked;}` : "";
+  const batchApi = batch ? `,arm(set,nn){linkHz=50;linkUp=true;batchActive=true;batchState="armed";document.getElementById("batchSet").value=set;document.getElementById("batchSession").value=nn;},setLabel(l){document.getElementById("batchLabel").value=l;},cap:captureBatchSample,undo:undoLastRep,
+  block:batchBlock,rows:()=>batchRows,meta:batchMeta,exportCsv(){batchActive=false;exportBatchCSV();return SAVED;},setLetterModel,validLetterModel,letterFeatures,letterProbs,letterDecide,letterNow,
+  runTimers(){const t=TIMERS.splice(0);t.forEach(f=>f());}` : "";
   return new Function(stubs + NL + src + `
 return {BB,STATUS,els:_els,flags(){return {scaleWarned,dogSeen,lastMask};},T,S,ACC_OFFSET,parseFrame,nearPair,handDefault,digitTip,digitBase,contactFix,unrollQs,buildWarp,thumbWarp,warpHand,PAIR_FINGER,ringWeights,finishCalibration,touchDirs,handRelQuat,touchMeter,templateTouch,digitDist,
   makeTemplate,finishTemplates,replayCheck,pairScores,setHandMount,DEG,
   startCal(kind="initial"){calKind=kind;calAcc=META.map(()=>({n:0,gs:[0,0,0],gq:[0,0,0],as:[0,0,0]}));S.forEach(st=>st.calGyroEMA=null);calState="run";},
   bias(id){return S[id].bias.slice();},
   qRefs(){return S.map(st=>st.qRef.clone());},
+  mountOk(v){if(v!==undefined)mountChecked=v;return mountChecked;},
   setMode(g,s){guided=g;selfT=s;},
   setBatch(v){batchActive=v;},
   setTemplates(t){touchTemplates=t;},

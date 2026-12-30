@@ -136,6 +136,23 @@ python check_dataset.py path/to/exports/
 `verify_check_dataset.py` plants each of those faults in synthetic data and
 checks the gate catches every one, plus the offset, meta and session cases.
 
+### `after_session.py`  *(Phase 8 and 9)*
+The one command after a data session: checks all files under `ml/dataset/`, compares the
+feature sets with logistic regression (leave-one-session-out, from two sessions on), writes
+`ml/out/confusion.png` and the model `ml/out/letter_model.json`.
+- Dependency: `numpy`, `matplotlib`.
+
+### Live letter model in the dashboard  *(Phase 9)*
+Advanced > Letter model loads that JSON and shows the letter on the stage. It uses the same
+0.6 s window as a batch rep. No letter while the hand moves (gyro std over 8 deg/s), and a
+dot when the model is unsure. `verify_letter_model.mjs` checks that JS and Python give the
+same probabilities for all feature sets.
+
+### Whole-session tests
+`verify_session_browser.py` plays a complete `FIVE` session in headless Chrome with a fake
+Bluetooth glove that sends recorded frames. `verify_mount_turn.mjs` checks that the hand-turn
+check sees the recorded turns and nothing else.
+
 ### `replay_batch_capture.mjs`  *(Phase 8)*
 Turns a guided-calibration export (`10-touch-detection/calibration_*.json`) into a batch
 CSV through the page's own capture code, so the data path can be tested on real glove

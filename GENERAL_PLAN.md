@@ -143,8 +143,8 @@ Collect more data for letter pairs the model confuses, write the final devlog, r
 
 Since 2026-12-16 the focus is data and the classifier. Touch detection and guided calibration are parked (DECISIONS 2026-12-16). v6 is flashed and F1 passed.
 
-1. **`FIVE` session 01** ([ml/data-session-guide.md](ml/data-session-guide.md)): Calibrate, Noise Check until GO, Batch Capture (`FIVE` = A B L V Y, session 1, prompt on), 50 reps, export. Then `check_dataset.py`.
-2. **`FIVE` session 02:** glove off and back on, at least 1 h later. Then `train_baseline.py` (leave-one-session-out) and `train_classifier.py`. First real accuracy and confusion table.
+1. **`FIVE` session 01** ([ml/data-session-guide.md](ml/data-session-guide.md)): Calibrate, Noise Check until GO, Batch Capture (`FIVE` = A B L V Y, session 1, prompt on), 50 reps, export. Then `after_session.py`.
+2. **`FIVE` session 02:** glove off and back on, at least 1 h later. Then `after_session.py` again. First real accuracy and confusion table. Try the model live in the dashboard.
 3. Check the ring lead (21 firmware re-inits of the ring IMU on 2026-12-16). Photo first. It no longer blocks the capture: those reps are saved and flagged (DECISIONS 2026-12-30).
 4. `FIVE` session 03, then `STARTER` (adds C D I W REST) and the next groups in S05 order: `ROUND`, `ATT`, `FIST`, `VUR`. Top up confused pairs.
 5. SPACE and BKSP as non-touch poses (proposed, see DECISIONS 2026-12-16).

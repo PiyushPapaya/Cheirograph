@@ -143,7 +143,7 @@ All five finger sensors share one I²C address, so a multiplexer switches betwee
 | Self-healing dashboard | 🟡 Works on the glove by eye. Motion tests re-run on video, no new CSV numbers yet | [tools](tools/), [motion tests](09-firmware-hardening/motion-tests/) |
 | Self-calibrating hand IMU mount | 🟡 Tested on recorded and synthetic data, not yet measured on the glove | [tools](tools/) |
 | Thumb rig and flex axis | 🟡 Thumb data is healthy. The 3D thumb sat inside the palm box and its bend was read about the wrong axis. Fixed in the dashboard (2026-11-07), not yet tried on the glove. The flex axis comes from 17 Hz captures, so it needs re-measuring | [tools](tools/) |
-| Dataset tooling (quality gate, baseline) | 🟡 Built, tested on synthetic data | [tools](tools/) |
+| Dataset tooling (quality gate, baseline, live letter readout) | 🟡 Built, tested on synthetic data and on recorded glove frames | [tools](tools/) |
 | Labelled dataset | ⬜ Next: five letters first (A B L V Y), one-page session guide ready | [ml](ml/data-session-guide.md) |
 | On-device classifier + BLE keyboard | ⬜ After that | [ml](ml/) |
 

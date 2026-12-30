@@ -79,6 +79,14 @@ Pinky accel "25–28 % low" (2026-08-07): explained on 2026-10-31. It is a zero-
 - The live offset fit accepts data that covers only two of three axes, which is how the ring got its 0.09 g. Asking for all three stopped it from learning at all in the replays. Left as it is: raw accel is in the CSV, so offsets can be redone later.
 - Not tried on the glove: everything above ran on recorded frames and in headless Chrome only.
 
+**Second round, same day: a whole session in the browser, and the model live**
+- New `tools/verify_session_browser.py` plays a complete `FIVE` session against the unmodified page: a fake Bluetooth glove sends recorded frames, a script clicks through the guide. 50 reps, one undo, one ring dropout, export, checker. About 9.5 min of session time in under 20 s.
+- **It got stuck on the first try, at the hand turn.** The mount check only counted turns over 60 deg/s. Two of the three real hand turns never passed it, so the real session could have hung there too. Limit lowered to 30 (DECISIONS 2026-12-30), and HEALTH now shows the progress (`turn hand 40%`). The old text promised 2 s, the recorded turns need 2 to 9 s.
+- The mount angle could also change in the middle of a batch. Frozen now, and checked again after Start new session.
+- New `tools/after_session.py`: one command for check, comparison, confusion matrix and model.
+- The dashboard loads that model and shows the letter live. JS and Python agree to 1e-9 on 22 models x 39 rows. Trained on two recorded runs, it read the held poses of the third with 98 % right, 0 % wrong, 2 % no answer (`quat`, 1007 looks at 10 holds, so again few independent poses).
+- The push of the first round failed in CI: headless Chrome there has no GPU, so WebGL did not start. The page test uses the software renderer now.
+
 **Next:** `FIVE` session 01 with [ml/data-session-guide.md](ml/data-session-guide.md).
 
 ### 2026-12-16 | Phase 8: merge, rollback binaries, session 01 guide
