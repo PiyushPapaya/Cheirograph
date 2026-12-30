@@ -154,11 +154,13 @@ def offsets_of(bf) -> np.ndarray:
 
 
 def find_csvs(paths):
-    """Expand a mix of files and folders into a sorted list of .csv files."""
+    """Expand a mix of files and folders (searched with their subfolders) into a list of .csv files.
+
+    handrig_raw_*.csv (the dashboard's raw stream, sometimes kept next to a batch) is skipped."""
     out = []
     for p in map(Path, paths):
         if p.is_dir():
-            out.extend(sorted(p.glob("*.csv")))
+            out.extend(sorted(f for f in p.rglob("*.csv") if not f.name.startswith("handrig_raw_")))
         else:
             out.append(p)
     return out

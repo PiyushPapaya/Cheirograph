@@ -203,6 +203,28 @@ def main():
         check("session 01 on three days counts as three sessions (meta.session.id)", code == 0, out)
         check("a set name in the file name is not taken for a letter", "file name says" not in out, out)
 
+        # one session number used for two sittings, in a subfolder, next to a raw stream
+        gap = Path(tmp) / "gap"
+        (gap / "raw").mkdir(parents=True)
+        for i, p in enumerate(sorted(clean.glob("*.csv"))[:2]):
+            q = gap / "raw" / f"handrig_batch_STARTER_01_{1760000000000 + i}.csv"
+            shutil.copy(p, q)
+            edit_meta(q, lambda m: {**m, "session": {"set": "STARTER", "number": "01", "id": "20261101-01"}})
+        late = gap / "raw" / "handrig_batch_STARTER_01_1760000000001.csv"
+        lines = late.read_text(encoding="utf-8").splitlines()
+        k0 = next(k for k, l in enumerate(lines) if l.startswith("label,"))
+        for k in range(k0 + 1, len(lines)):
+            f = lines[k].split(",")
+            f[2] = str(int(f[2]) + 90 * 24 * 3600 * 1000)
+            lines[k] = ",".join(f)
+        late.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        (gap / "raw" / "handrig_raw_1760000000002.csv").write_text("t_ms,hand_ax\n1,2\n", encoding="utf-8")
+        code, out = run_checker(gap)
+        check("a long pause inside one session id warns", "min pause inside it" in out, out)
+        check("subfolders are searched, raw streams skipped", "Checked 2 file(s)" in out, out)
+        code, out = run_checker(clean)
+        check("no pause warning on clean sessions", "min pause inside it" not in out, out)
+
         remap = Path(tmp) / "remap"
         remap.mkdir()
         shutil.copy(first_file(clean), remap)

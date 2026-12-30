@@ -48,6 +48,7 @@ function check(name, cond) {
   globalThis.batchRows = batchRows;
   globalThis.batchRepCounts = batchRepCounts;
   globalThis.ZEROS = [];
+  Object.assign(globalThis, { promptPlan: [], promptIdx: 0, promptKey: null });
   globalThis.sessionMeta = () => ({ set: "FIST", number: "02", startedAt: "2026-11-24T10:00:00.000Z" });
   globalThis.document = { getElementById: () => ({}) };
   // eslint-disable-next-line no-eval

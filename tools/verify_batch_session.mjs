@@ -3,7 +3,9 @@
 // Runs the dashboard's whole batch section (capture, prompt, persist, restore, export) with stubs.
 //   1. stop and start (the only way to recalibrate after a clip) keeps the prompt plan's place
 //   2. each exported row names the calibration it was captured under (meta calUps + calRow)
-//   3. a page reload keeps session, set, zeros and calibration of the rows it restores
+//   3. a page reload keeps session, set, zeros, calibration and the prompt plan of the rows it restores
+//   4. undo gives the prompt back, the batch stops by itself after the last round
+//   5. a sitting more than 45 min after the last export gets the next session number
 // Usage: node tools/verify_batch_session.mjs
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -31,7 +33,7 @@ function load() {   // a fresh page, same localStorage
     mountChecked: true, mountTiltDeg: 0, handMount: 0, DEG: Math.PI / 180, HEAL_MIN_HZ: 40, HEAL_TILT_OK_DEG: 4, DASH_VERSION: "test",
     CAL_INITIAL_MS: 1, CAL_RECAL_MS: 1, scriptHash: () => "x", r3: (v) => +v.toFixed(4), meanQuat: () => [1, 0, 0, 0],
     sensorTrusted: () => true, setStatus() {}, updateButtons() {}, cancelCalibration() {}, clearTimeout() {}, setTimeout() {},
-    S: Array.from({ length: 6 }, () => ({ bias: [0, 0, 0], noise: [0, 0, 0], calUp: null, alive: true, bad: false, last: 1000, tiltErr: 0, rel: {},
+    S: Array.from({ length: 6 }, () => ({ bias: [0, 0, 0], noise: [0, 0, 0], calUp: null, alive: true, bad: false, last: 1000, tiltErr: 0, clipT: -1e9, dropT: -1e9, zeroT: 0, rel: {},
       rawHist: Object.fromEntries(["ax", "ay", "az", "gx", "gy", "gz"].map((k) => [k, Array(30).fill(0)])), relHist: Array(30).fill([1, 0, 0, 0]) })),
   };
   let saved = null;
@@ -42,7 +44,7 @@ function load() {   // a fresh page, same localStorage
   env.startCalibration = (ms, done, kind) => { if (kind === "initial") { env.setCalUp(env.nextUp.slice()); env.ZEROS.push(5000 + env.ZEROS.length); } done(); };
   const P = new Function(...Object.keys(env), `let calState="idle";${src}
     window.BatchGate.setGo(true);
-    return {start:startBatchCapture,stop:stopBatchCapture,cap:captureBatchSample,restore:restoreBatchRows,exportCsv:exportBatchCSV,cur:promptCurrent,rows:()=>batchRows};`)(...Object.values(env));
+    return {start:startBatchCapture,stop:stopBatchCapture,cap:captureBatchSample,restore:restoreBatchRows,exportCsv:exportBatchCSV,cur:promptCurrent,rows:()=>batchRows,undo:undoLastRep,active:()=>batchActive,field:restoreSessionField,newSess:startNewSession};`)(...Object.values(env));
   return { P, env, el, saved: () => saved, meta: () => JSON.parse(saved.text.split("\n").find((l) => l.startsWith("# meta ")).slice(7)) };
 }
 const key = (c) => c && `${c.round}/${c.posture}/${c.label}`;
@@ -65,10 +67,14 @@ B.P.restore();
 check(B.P.rows().length === 3, "reload: three rows restored");
 check(B.el("batchSession").value === "03" || B.el("batchSession").value === "3", `reload: session number kept (${B.el("batchSession").value})`);
 check(B.el("batchSet").value === "FIST", `reload: set kept (${B.el("batchSet").value})`);
+const atB = key(B.P.cur());
+B.P.start();
+check(B.P.rows().length === 3 && key(B.P.cur()) === atB && atB !== null, `reload: the plan goes on at ${atB}, not at round 1`);
+B.P.stop();
 B.P.exportCsv();
 let m = B.meta();
 check(m.session.number === "03" && m.session.set === "FIST" && /_FIST_03_/.test(B.saved().name), "reload: export carries the session it was captured in");
-check(m.zeros.length === 2, `reload: calibration times kept (${m.zeros.length} of 2)`);
+check(m.zeros.length === 3, `reload: calibration times kept, plus the restart (${m.zeros.length} of 3)`);
 const ups = m.calUps && m.calRow && m.calRow.map((i) => m.calUps[i] && m.calUps[i][2].join());
 check(ups && ups.join(" ") === "0,1,0 0,1,0 0.6,0.8,0", `each row names its own calibration (${ups ? ups.join(" | ") : "no calUps"})`);
 
@@ -88,4 +94,34 @@ C.P.start();
 C.P.cap();
 check(C.P.rows().length === 1 && C.P.cur().round === 1 && JSON.parse(store.get("gestura_batchRows_v2")).session.number === "02", "after the export session 02 starts its own plan");
 check(m.calUps.length === 1 && m.calRow.join() === "0,0,0", "one calibration is stored once");
+
+// 4: undo and the end of the plan
+store.clear();
+const D = load();
+D.el("batchSet").value = "FIVE";
+D.P.start();
+const first = key(D.P.cur()), lab = D.P.cur().label;
+D.P.cap();
+D.P.undo();
+check(D.P.rows().length === 0 && key(D.P.cur()) === first && !store.has("gestura_batchRows_v2"), `undo gives the prompt back (${first})`);
+D.P.cap();
+check(D.P.rows()[0].label === lab && D.P.rows()[0].idx === 1, "the repeated rep takes the freed number");
+for (let i = 0; i < 60; i++) D.P.cap();
+const per = {}; D.P.rows().forEach((r) => { per[r.label] = (per[r.label] || 0) + 1; });
+check(D.P.rows().length === 50 && Object.values(per).every((n) => n === 10), `extra Space presses add nothing after round 10 (${D.P.rows().length} reps, ${JSON.stringify(per)})`);
+check(!D.P.active(), "the batch stops by itself after the last rep");
+D.P.exportCsv();
+
+// 5: session numbers across a reload
+const LAST = "gestura_lastSession_v1", age = (min) => { const l = JSON.parse(store.get(LAST)); l.t -= min * 60000; store.set(LAST, JSON.stringify(l)); };
+let E = load(); E.P.field();
+check(Number(E.el("batchSession").value) === 1 && E.el("batchSet").value === "FIVE", "reload right after the export: same session, same set");
+E.P.newSess();
+check(E.el("batchSession").value === 2, "Start new session after that reload moves the number on");
+age(60);
+E = load(); E.P.field();
+check(E.el("batchSession").value === 2, "reload an hour after the export: next session number");
+E = load();                       // field says 1 again, the user just presses Start batch
+E.P.start();
+check(E.el("batchSession").value === 2, "Start batch an hour later with the old number: moved on");
 process.exit(failed ? 1 : 0);

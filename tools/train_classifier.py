@@ -38,7 +38,7 @@ from pathlib import Path
 import numpy as np
 
 from batch_io import find_csvs, load_batch, session_key
-from train_baseline import FEATURE_SETS, features, knn_predict, standardise_fit
+from train_baseline import FEATURE_SETS, features, knn_predict, scorable, standardise_fit, warn_unscored
 
 HIDDEN = 32
 MARGIN = 0.2
@@ -146,6 +146,8 @@ def report(P, yi, classes, tau):
     print(f"  {'class':<7}{'n':>5}{'recall':>9}{'precision':>11}")
     for c, name in enumerate(classes):
         n = int((yi == c).sum())
+        if not n:
+            continue
         tp = int(((pred == c) & (yi == c)).sum())
         npred = int((pred == c).sum())
         print(f"  {name:<7}{n:>5}{tp / max(n, 1):>9.1%}{tp / max(npred, 1):>11.1%}")
@@ -322,13 +324,18 @@ def main():
 
     if len(sessions) >= 2 and "?" not in sessions:
         P = loso(X, yi, sess, C, args.model, args.seed)
+        scored = scorable(y, sess)
+        warn_unscored(y, scored)
+        if not scored.any():
+            sys.exit("no class was recorded in two sessions, nothing to score")
+        P, ys = P[scored], yi[scored]
         print("Leave-one-session-out:")
-        report(P, yi, classes, args.tau)
+        report(P, ys, classes, args.tau)
         if args.model != "knn":
             print("\n  tau sweep (LOSO): tau, accuracy with rejects wrong, fraction rejected")
             for tau in np.arange(0.4, 0.96, 0.1):
                 ok = accept(P, tau)
-                print(f"  {tau:.2f}  {np.mean(ok & (P.argmax(1) == yi)):.1%}  {np.mean(~ok):.1%}")
+                print(f"  {tau:.2f}  {np.mean(ok & (P.argmax(1) == ys)):.1%}  {np.mean(~ok):.1%}")
     else:
         print("LOSO needs 2+ named sessions, skipped.")
 

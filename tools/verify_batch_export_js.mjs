@@ -31,7 +31,7 @@ Object.assign(globalThis, {
   r3: (v) => +v.toFixed(4), DASH_VERSION: "test", scriptHash: () => "x", device: null, deviceName: "HandRig-6IMU-v6",
   lastMask: 0xFF, mountTiltDeg: 0, handMount: 0, DEG: Math.PI / 180, mountChecked: true, REMAP_OF: [0],
   DISPLAY: { curlMode: "x" }, LINK: { hzN: 0, hzSum: 0, lost: 0 }, ZEROS: [], batchActive: true,
-  batchRepCounts: {}, clearPersistedBatchRows() {}, updateBatchUI() {},
+  batchRepCounts: {}, clearPersistedBatchRows() {}, updateBatchUI() {}, saveLastSession() {}, setStatus() {},
   downloadCSV: (text, name) => { saved = { text, name }; },
 });
 globalThis.batchRows = [];

@@ -43,7 +43,16 @@ class Vector3{constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z;}
 }
 const THREE={Quaternion,Vector3};`;
 
-export function loadPage(file = join(here, "handrig_dashboard.html")) {
+// What the Batch Capture section needs from the rest of the page. The recal between reps is a no-op
+// (a replayed hold is too short for one), timers run when the test calls runTimers().
+const BATCH_STUBS = `
+let SAVED=null; const TIMERS=[], window={}, DISPLAY={}, DASH_VERSION="replay", CAL_INITIAL_MS=1, CAL_RECAL_MS=1;
+let device=null,deviceName="replay";
+function setTimeout(f,ms){if(ms===100)TIMERS.push(f);return 1;} function clearTimeout(){} function scriptHash(){return "x";}
+function downloadCSV(text,name){SAVED={text,name};} function startCalibration(ms,done){done();} function cancelCalibration(){}`;
+
+// batch: true adds the real Batch Capture section (capture gates, export) instead of its stubs.
+export function loadPage(file = join(here, "handrig_dashboard.html"), { batch = false } = {}) {
   const html = readFileSync(file, "utf8");
   const script = html.match(/<script>([\s\S]*)<\/script>/)[1];
   const grab = re => { const m = script.match(re); if (!m) throw new Error("not found in page: " + re); return m[0]; };
@@ -63,13 +72,15 @@ export function loadPage(file = join(here, "handrig_dashboard.html")) {
     grab(/const GYR_CLIP_DPS=[\s\S]*?let betaUser=[^\n]*/), line("const _rz="),
     grab(/const MOUNT_TAU_S=[\s\S]*?let handMount=[^\n]*/), grab(/const _hv=[^\n]*/), line("const _mv="),
     line("const mountFit="), line("const ACCFIT_EVERY_S="), line("const ACCFIT_R_TOL="), line("const accFit="),
-    line("const STILL_DEV_DPS="), line("const _hq="), line("const r3="),
+    line("const STILL_DEV_DPS="), batch ? "" : line("const _hq="), line("const r3="),
     grab(/const FINGER_ANCHORS=\{[\s\S]*?\n\};/), line("const THUMB_BASE_FRAC="),
     grab(/\/\/ ===== hand kinematics =====[\s\S]*?\/\/ ===== end hand kinematics =====/),
     grab(/\/\/ ===== touch detection =====[\s\S]*?\/\/ ===== end touch detection =====/),
     ...["applyRemap", "parseFrame", "healStillness", "healBeta", "healRezero", "learnAccOffset", "solve4",
       "learnMount", "setHandMount", "setMountTilt", "finishCalibration", "refHeading", "alignHeadings",
-      "handRelQuat", "touchDirs", "touchMeter", "activeTouches"].map(fn),
+      ...(batch ? [] : ["handRelQuat"]), "touchDirs", "touchMeter", "activeTouches"].map(fn),
+    batch ? script.slice(script.indexOf("// ===== batch capture ====="),
+      script.indexOf('document.addEventListener("keydown"', script.indexOf("function exportBatchCSV(){"))) : "",
     script.includes("const RECAL_MIN_N=") ? line("const RECAL_MIN_N=") : "",   // absent in pages from before the bias-only recal
     script.includes("function fingerHeadOff(") ? line("const HEAL_REHEAD_TILT_DEG=") + NL + fn("fingerHeadOff") : "",
     script.includes("function recalSensor(") ? fn("recalSensor") : "",
@@ -81,15 +92,19 @@ const ZEROS=[],LINK={hzSum:0,hzN:0,frames:0,lost:0};
 const T={now:0}; const performance={now:()=>T.now};
 const localStorage={getItem:()=>null,setItem(){}};
 const _els={};
-const document={getElementById:(id)=>_els[id]||(_els[id]={classList:{remove(){this.on=false},add(){this.on=true},on:false},style:{},textContent:""})};
+const document={getElementById:(id)=>_els[id]||(_els[id]={classList:{remove(){this.on=false},add(){this.on=true},toggle(){},on:false},querySelector:()=>({}),style:{},textContent:""})};
 const BB=[],STATUS=[];
 let scaleWarned=false,dogSeen=false,lastMask=0;
 let runRec=null,lastSeq=-1,lostWin=0,totWin=0,framesWin=0,lastT=0,recording=false,recFrames=[];
-let calState="idle",calKind="initial",calAcc=null,calTimer=null,calOnDone=null,guided=null,selfT=null,batchActive=false;
+let calState="idle",calKind="initial",calAcc=null,calTimer=null,calOnDone=null,guided=null,selfT=null;
+${batch ? BATCH_STUBS : "let batchActive=false,batchRows=[];function pushBatchRaw(){} function pushBatchRel(){}"}
 let touchTemplates=[],tplOn={},TOUCH_MODEL=null,touchOn=[],zeroEpoch=0;
 
-function pushHist(){} function pushBatchRaw(){} function pushBatchRel(){} function bbFrame(){} function setStatus(t){STATUS.push(t);} function updateButtons(){} function clearInterval(){}
+function pushHist(){} function bbFrame(){} function setStatus(t){STATUS.push(t);} function updateButtons(){} function clearInterval(){}
 function bbLog(t,d){BB.push([t,d]);}`;
+  const batchApi = batch ? `,arm(set,nn){linkHz=50;batchActive=true;batchState="armed";document.getElementById("batchSet").value=set;document.getElementById("batchSession").value=nn;},setLabel(l){document.getElementById("batchLabel").value=l;},cap:captureBatchSample,undo:undoLastRep,
+  block:batchBlock,rows:()=>batchRows,meta:batchMeta,exportCsv(){batchActive=false;exportBatchCSV();return SAVED;},runTimers(){const t=TIMERS.splice(0);t.forEach(f=>f());},
+  mountOk(v){if(v!==undefined)mountChecked=v;return mountChecked;}` : "";
   return new Function(stubs + NL + src + `
 return {BB,STATUS,els:_els,flags(){return {scaleWarned,dogSeen,lastMask};},T,S,ACC_OFFSET,parseFrame,nearPair,handDefault,digitTip,digitBase,contactFix,unrollQs,buildWarp,thumbWarp,warpHand,PAIR_FINGER,ringWeights,finishCalibration,touchDirs,handRelQuat,touchMeter,templateTouch,digitDist,
   makeTemplate,finishTemplates,replayCheck,pairScores,setHandMount,DEG,
@@ -100,7 +115,7 @@ return {BB,STATUS,els:_els,flags(){return {scaleWarned,dogSeen,lastMask};},T,S,A
   setBatch(v){batchActive=v;},
   setTemplates(t){touchTemplates=t;},
   zeroNow(){S.forEach(st=>st.qRef.copy(st.fil.three()));alignHeadings();},
-  state(){return {calState,guided,selfT};}};`)();
+  state(){return {calState,guided,selfT};}${batchApi}};`)();
 }
 
 // One raw black-box row -> the 80-byte BLE frame parseFrame expects.

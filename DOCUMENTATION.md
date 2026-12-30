@@ -12,7 +12,7 @@ Roadmap: [GENERAL_PLAN.md](GENERAL_PLAN.md). Design choices: [DECISIONS.md](DECI
 
 ---
 
-## Where things stand (2026-12-16)
+## Where things stand (2026-12-30)
 
 | Area | State | Evidence |
 |---|---|---|
@@ -30,7 +30,7 @@ Roadmap: [GENERAL_PLAN.md](GENERAL_PLAN.md). Design choices: [DECISIONS.md](DECI
 | Dashboard black box | Export calibration saves raw frames of all six sensors, events, stage marks, holds and self-test as version 3 JSON, even after a stopped or disconnected run. `tools/analyze_touch_calibration.py` reports frozen sensors and pinned gyros. Tested on simulated runs (`tools/verify_blackbox.mjs`). **Ran on the glove 2026-11-07:** 15609 frames, 0 lost, 0 bad, 50.0 Hz, no clipping. The export was enough to find the cause of the Self-test failure offline | [10-touch-detection](10-touch-detection/) |
 | 3D hand and contact display | `fitHand` was removed after the real hand rejected it (gap 0.83). Now: learned thumb base movement (pose-space interpolation of offsets learned from the touch holds), finger roll from the fist hold, 3-segment fingers, display-only contact correction. Replay of one real session: mean tip gap 1.84 default, 0.11 learned, 0.009 drawn (small partly by construction). **2026-11-07 live test:** the 3D thumb lay along the palm during a thumb-to-middle ring. Fixed in the dashboard with nearest-anchor weights and a near-pair contact (detection unchanged). On the recorded file the drawn thumb gap during self-test touches is 0.03 to 0.46, down from 0.20 to 0.47 (guided holds stay at or under 0.045). **Fix not tried on the glove (unverified).** Joint shares, `NEAR_GAP` and `THUMB_BASE_FRAC` are guesses **2026-12-16:** the ring-vs-straight shape weight (added 2026-11-08) is removed. Every touch is drawn as a ring. The replayed thumb-to-fingertip gap grew (TR 0.148, TP 0.187). Not tried on the glove (unverified). | [10-touch-detection](10-touch-detection/) |
 | Dashboard main view (data session) | Cleaned up 2026-12-16: black monospace look, big 3D stage on the left, numbered steps 01 to 05 on the right (Calibrate, Noise check, Capture, Letters, Export with Start new session). Everything else under a closed Advanced section. Default set `FIVE` (A B L V Y). Checked in headless Chrome and by `run_all_checks.py`, not yet on the glove | [ml/data-session-guide.md](ml/data-session-guide.md) |
-| Dataset tooling (checker, kNN baseline, gravity feature sets, logreg/MLP classifier, letter grid with prompt mode) | Built 2026-11-20 to 2026-11-23, tested on synthetic data only | [tools/](tools/) |
+| Dataset tooling (checker, kNN baseline, gravity feature sets, logreg/MLP classifier, letter grid with prompt mode) | Built 2026-11-20 to 2026-11-23. Since 2026-12-30 also run on real glove frames: 118 reps of six poses replayed from the three guided exports, `quat` 100 % leave-one-session-out (few independent holds, not letters) | [tools/](tools/) |
 | Real labelled data, classifier, BLE HID | Not started | |
 
 Pinky accel "25–28 % low" (2026-08-07): explained on 2026-10-31. It is a zero-g offset of about (0.250, 0.190, -0.165) g, not a scale error. Corrected by a constant in the dashboard. Root cause of the offset is unverified. Not yet re-checked on the glove.
@@ -51,6 +51,35 @@ Pinky accel "25–28 % low" (2026-08-07): explained on 2026-10-31. It is a zero-
 ---
 
 ## Entries
+
+### 2026-12-30 | Phase 8: audit of the data path before the first letter session
+
+**Plan:** Go through everything the first `FIVE` session depends on (capture, export, checker, training) and fix what can be tested without the glove. The three guided exports hold real raw frames of real held poses, so replay those through the page's own capture code instead of trusting synthetic data.
+
+**Achieved, dashboard:**
+- **A finger dropout blocked the whole batch.** One dropped frame blocked every rep until stop, start and a 20 s calibration. The ring drops out every few minutes. Replay of 2026-12-16 run 1: 0 reps possible after 32 s. Now the rep is saved and the finger flagged in `meta.dropped`: 40 of 40 (DECISIONS 2026-12-30).
+- **About one in four presses would have been refused.** A held pose passes the stillness gate 74 to 82 % of the time. Space now waits up to 2.5 s for a still window. Replay: 118 of 120 presses saved over the three runs.
+- **Every refusal said "REJECTED, HOLD STILL"**, also when the cause was a lost sensor or the unchecked hand mount. Now it names the reason and the finger.
+- **No way to remove a wrong rep.** Backspace or Undo last rep takes it back and repeats the prompt.
+- **After a reload the prompt plan started again at round 1**, so a crash at rep 30 would have led to 80 reps with uneven postures. The plan is now backed up with the reps.
+- **After round 10, Space kept adding reps of the last letter.** The batch now stops by itself.
+- **Two sittings on one day could share one session id** after a reload, because the field went back to 1. Leave-one-session-out would have treated them as one. The last exported number is remembered and moves on after 45 min.
+- **The accel offsets could move in the middle of a batch** while the file stores only one set. In the replay the ring moved by up to 0.09 g (5 deg). Frozen now until the export.
+
+**Achieved, tools:**
+- `check_dataset.py` warns about a rep that looks like another letter (planted on real frames: 1 of 1 found, 0 false), about dropouts, and about a long pause inside one session id.
+- `train_baseline.py` and `train_classifier.py` leave letters recorded in only one session out of the score. Before, they counted as wrong, which would have hit as soon as `STARTER` follows `FIVE`.
+- Folders are searched with subfolders. `ml/dataset/` found nothing before when the files were in `ml/dataset/raw/`.
+- New `replay_batch_capture.mjs`, `verify_batch_capture_real.mjs`. `run_all_checks.py` runs scripts four at a time (17 s to 9 s).
+- **First leave-one-session-out numbers on real frames** (fist, spread, thumb to index, middle, ring, pinky; three runs, two dates; 118 reps, kNN): `quat` 100 %, `curl` 100 %, `G18` 100 %, `P5+R5` 96 %, `G18z` 89 %, `dir` 85 %, `P5` 82 %.
+
+**Problems:**
+- Those numbers are weak evidence. The 118 reps come from 30 holds, always in the same order and in one hand attitude. They show that the path works and that the glove repeats between days. They say nothing about letters.
+- `G18z` was the set the session guide told me to train with. It did worse than `G18` here. Guess, unverified: the hand is not equally flat at every calibration (inside one run the flat pose already differed by 10 to 14 deg between start and end), and `G18z` builds that error in. The guide now says to compare first.
+- The live offset fit accepts data that covers only two of three axes, which is how the ring got its 0.09 g. Asking for all three stopped it from learning at all in the replays. Left as it is: raw accel is in the CSV, so offsets can be redone later.
+- Not tried on the glove: everything above ran on recorded frames and in headless Chrome only.
+
+**Next:** `FIVE` session 01 with [ml/data-session-guide.md](ml/data-session-guide.md).
 
 ### 2026-12-16 | Phase 8: merge, rollback binaries, session 01 guide
 

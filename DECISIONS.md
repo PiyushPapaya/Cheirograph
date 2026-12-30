@@ -8,6 +8,8 @@ For what happened session by session, see [DOCUMENTATION.md](DOCUMENTATION.md). 
 
 | Date | Decision | Area |
 |---|---|---|
+| 2026-12-30 | [Batch Capture: a finger dropout flags the rep, it no longer blocks](#2026-12-30--batch-capture-a-finger-dropout-flags-the-rep-it-no-longer-blocks) | Data |
+| 2026-12-30 | [Space waits for a still moment, the gate stays at 3 deg/s](#2026-12-30--space-waits-for-a-still-moment-the-gate-stays-at-3-degs) | Data |
 | 2026-12-16 | [Start data collection with five gestures (A B L V Y)](#2026-12-16--start-data-collection-with-five-gestures-a-b-l-v-y) | Data |
 | 2026-12-16 | [Guided calibration: ring touches only](#2026-12-16--guided-calibration-ring-touches-only) | Touch detection |
 | 2026-12-16 | [Park touch detection, gestures by which fingers are up](#2026-12-16--park-touch-detection-gestures-by-which-fingers-are-up) | Data |
@@ -236,6 +238,20 @@ For what happened session by session, see [DOCUMENTATION.md](DOCUMENTATION.md). 
 ---
 
 ## Decisions
+
+### 2026-12-30 | Batch Capture: a finger dropout flags the rep, it no longer blocks
+
+**Options:** (a) Keep the 2026-10-31 rule: any dropped frame blocks every rep until the batch is stopped and calibrated again. (b) Save the rep and list the dropped fingers per row (`meta.dropped`). (c) Ignore dropouts.
+**Choice:** (b), for fingers only. A dropout of the hand IMU and any clipped gyro still block.
+**Why:** The ring dropped out 21 times in 50 min on 2026-12-16. Replayed through the page, run 1 of that day would have saved 0 of 40 reps after its first dropout, 32 s in. Tilt comes back from gravity, and the finger's heading is carried across the gap (measured loss 2 to 4 deg). With (b) all 40 are saved, and the six poses are still told apart across the three runs. The hand is different: all five fingers are measured against its heading, and nothing carries that over. This replaces the dropout part of [2026-10-31](#2026-10-31--quality-gate-rejects-reps-no-new-csv-columns).
+**Cost:** `quat` and `dir` of a flagged finger carry a few degrees of extra heading error, more if the finger swung sideways during the gap. A finger pointing straight up or down has no heading to carry over, so its error is unknown. The flag lets me drop those rows later. A loose lead is easier to ignore now. It still has to be fixed.
+
+### 2026-12-30 | Space waits for a still moment, the gate stays at 3 deg/s
+
+**Options:** (a) Leave it: Space checks one moment and refuses. (b) Raise the stillness gate from 3 to 4 deg/s. (c) Space keeps checking for up to 2.5 s and saves the first still window.
+**Choice:** (c).
+**Why:** Measured on the held poses of the three real exports: at any one moment 74 to 82 % pass 3 deg/s, because a hand in the air trembles. Within 1 s it is 94 to 99 %, within 2.5 s 97 to 100 %. 4 deg/s would give 91 to 95 % and let in worse samples.
+**Cost:** The rep is taken up to 2.5 s after the key press, so the pose has to be held until SAVED shows. Not tried live on the glove (unverified).
 
 ### 2026-12-16 | Guided calibration: ring touches only
 

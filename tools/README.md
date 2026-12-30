@@ -92,8 +92,8 @@ proportion to the tilt error to snap back, and re-zeroes automatically when the
 hand lies flat in the calibration pose.
 Calibrate with the hand in the air, palm down, fingers straight and together, elbow on the table: hold still. Palm down keeps the mount-tilt read and heading alignment working (`refHeading()` returns null with fingers up). Lifting the hand off the table stops the table pressing on the back of the hand. The header **HEALTH** cell shows `OK`,
 `re-zero`, `slow link` (under 40 Hz) or `zero? <fingers>` for sensors that
-clipped or dropped frames since their last zero. Batch Capture rejects a rep in
-those states. The drawn hand is eased (40 ms) for smoothness. None of this
+clipped or dropped frames since their last zero. Batch Capture rejects a rep on a slow
+link, a clip or a hand dropout. A finger dropout is saved and flagged (`meta.dropped`). The drawn hand is eased (40 ms) for smoothness. None of this
 changes the raw CSV or the batch CSV format. It expects v5 firmware (gyro
 ±2000 °/s); v4 gyro reads 4x too large here.
 Live accel-offset learning: the same sphere fit as `fit_accel_offsets.py`, run
@@ -104,8 +104,10 @@ if the samples cover enough directions and the fit is a clean sphere (radius
 within 0.05 of 1 g, rms under 0.03 g). A trusted offset is applied and saved in
 localStorage (`gestura_acc_offset_v1`); the built-in constants are the defaults.
 It needs about 15 s of still time over different hand orientations. Tested on
-synthetic frames only (unverified on the glove). Batch Capture reps also need
-every sensor's tilt error under 2 deg.
+synthetic frames only (unverified on the glove). It is frozen while a batch
+runs or reps wait for export, so one file has one offset set. Batch Capture reps also need
+every sensor's tilt error under 2 deg. Space waits up to 2.5 s for a still window, a
+refused rep says why, Backspace removes the last one.
 - Dependency: none (vanilla JS + Three.js from CDN).
 - Frame format and the clone-IMU init bug this uncovered are documented in
   `08-ble-wireless-dashboard/README.md`.
@@ -121,6 +123,8 @@ accel offsets are subtracted (zeros = dropped, tested on the raw value first), a
 register), or the same rows saved twice. Then it prints reps per letter per
 session against the target (30 reps over 3 sessions). It reads the session
 number from the renamed file name (`handrig_batch_<letter>_<session#>_<ts>.csv`).
+Warnings that never fail the run: a rep whose 3 nearest reps of the session all carry another
+label, fingers that dropped out, and a pause of over 45 min inside one session id.
 Exit code 0 = pass, 1 = problems (`--strict` also fails on short coverage).
 The offsets come from the file's `# meta` line (see `batch_io.py`). A file without
 one gets the built-in offsets (only the pinky has one) and a warning. A meta schema
@@ -130,7 +134,16 @@ newer than 1 fails.
 python check_dataset.py path/to/exports/
 ```
 `verify_check_dataset.py` plants each of those faults in synthetic data and
-checks the gate catches every one, plus the offset and meta cases (19 checks).
+checks the gate catches every one, plus the offset, meta and session cases.
+
+### `replay_batch_capture.mjs`  *(Phase 8)*
+Turns a guided-calibration export (`10-touch-detection/calibration_*.json`) into a batch
+CSV through the page's own capture code, so the data path can be tested on real glove
+frames. Reps of one hold are near copies: only compare across exports.
+```bash
+node replay_batch_capture.mjs ../10-touch-detection/calibration_2026-12-16_run2.json 3 <out folder>
+```
+`verify_batch_capture_real.mjs` runs it on all three exports and checks the result.
 
 ### `make_synthetic_batch.py`  *(Phase 8, testing only)*
 Writes fake batch CSVs in the exact export format (10 rough fingerspelling
@@ -319,7 +332,7 @@ Per file it drops the first 10 s (5 s if the file is 30 s or shorter), subtracts
 Trains multinomial logistic regression or a 32-unit ReLU MLP in plain numpy and compares them with the kNN from `train_baseline.py` using leave-one-session-out (LOSO). Standardising uses the training fold only. A prediction is accepted only if the top probability is at least `--tau` (default 0.8) and leads the runner-up by 0.2. Rejected reps count as wrong.
 
 ```bash
-python train_classifier.py ml/dataset/ --features G18z --model logreg
+python train_classifier.py ml/dataset/ --features quat --model logreg
 python train_classifier.py ml/dataset/ --model mlp --export ml/model_quat_mlp --fixture ml/fixture.json
 python train_classifier.py --selftest
 ```

@@ -2,7 +2,7 @@
 
 The roadmap for Cheirograph: goal, scope, hardware and the phase checklist. This file looks forward. What actually happened, session by session, is in [DOCUMENTATION.md](DOCUMENTATION.md). Why each design choice was made is in [DECISIONS.md](DECISIONS.md).
 
-Last updated: 2026-11-20.
+Last updated: 2026-12-30.
 
 ---
 
@@ -123,7 +123,7 @@ Each phase has its own folder at the repo root (`00-…` to `10-…`). Folder nu
 - v5 is compiled and flashed (2026-10-31). Its fault-recovery paths are untested.
 - No real session has been recorded yet.
 
-Exports go in `ml/dataset/` using the naming rule in [ml/future-data-collection-plan.md](ml/future-data-collection-plan.md). CSVs under `ml/` are gitignored until the dataset is final.
+Exports go in `ml/dataset/raw/` using the naming rule in [ml/future-data-collection-plan.md](ml/future-data-collection-plan.md). CSVs under `ml/` are gitignored until the dataset is final.
 
 ### Phase 9: train the classifier
 
@@ -145,7 +145,7 @@ Since 2026-12-16 the focus is data and the classifier. Touch detection and guide
 
 1. **`FIVE` session 01** ([ml/data-session-guide.md](ml/data-session-guide.md)): Calibrate, Noise Check until GO, Batch Capture (`FIVE` = A B L V Y, session 1, prompt on), 50 reps, export. Then `check_dataset.py`.
 2. **`FIVE` session 02:** glove off and back on, at least 1 h later. Then `train_baseline.py` (leave-one-session-out) and `train_classifier.py`. First real accuracy and confusion table.
-3. Check the ring lead (21 firmware re-inits of the ring IMU on 2026-12-16). Photo first.
+3. Check the ring lead (21 firmware re-inits of the ring IMU on 2026-12-16). Photo first. It no longer blocks the capture: those reps are saved and flagged (DECISIONS 2026-12-30).
 4. `FIVE` session 03, then `STARTER` (adds C D I W REST) and the next groups in S05 order: `ROUND`, `ATT`, `FIST`, `VUR`. Top up confused pairs.
 5. SPACE and BKSP as non-touch poses (proposed, see DECISIONS 2026-12-16).
 6. Port fusion and features to C++ in a new stage folder, then the model on the device, then BLE HID.

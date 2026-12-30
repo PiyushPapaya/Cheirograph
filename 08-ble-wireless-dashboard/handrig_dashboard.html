@@ -145,7 +145,7 @@
   .batchflash.ok{opacity:1;transition:none;border:4px solid var(--ink)}
   .batchflash.ok::after{content:"SAVED";background:var(--ink);color:var(--bg);padding:6px 14px}
   .batchflash.bad{opacity:1;transition:none;border:4px dashed var(--ink)}
-  .batchflash.bad::after{content:"REJECTED, HOLD STILL";background:var(--bg);color:var(--ink);padding:6px 14px;border:1px solid var(--ink);font-size:14px;letter-spacing:.16em}
+  .batchflash.bad::after{content:attr(title);text-align:center;background:var(--bg);color:var(--ink);padding:6px 14px;border:1px solid var(--ink);font-size:14px;letter-spacing:.16em}
   .noisepanel .c{text-align:center;width:min(560px,90%)}
   .noisepanel .c b{font-size:clamp(32px,6vw,44px);font-weight:500;line-height:1;display:inline-block;
     padding:6px 18px;margin-bottom:14px;border:1px solid var(--ink)}
@@ -277,7 +277,7 @@
     <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
     <div class="hint">drag to orbit, wheel to zoom</div>
 
-    <div class="batchhint" id="batchhint">Armed. Hold the pose and press <b>Space</b> to save. <b>Esc</b> stops.</div>
+    <div class="batchhint" id="batchhint">Armed. Hold the pose and press <b>Space</b> to save. <b>Backspace</b> undoes the last rep, <b>Esc</b> stops.</div>
     <div class="batchflash" id="batchflash"></div>
 
     <div class="calbanner" id="calbanner">
@@ -336,6 +336,7 @@
         <label class="ctrl" title="Phase 8 class set (protocol S05). Prompt mode walks 10 shuffled rounds over this set's classes.">Set <select id="batchSet" aria-label="Batch set"></select></label>
         <label class="ctrl" title="Session number, 1 to 99. Goes into the file name and the meta line.">Session <input type="number" id="batchSession" min="1" max="99" value="1" style="width:4.5em" aria-label="Batch session number"></label>
         <button id="batchToggle" disabled title="20 s calibration, then hold a pose and press Space to save each rep as a noise-reduced sample. Recalibrates for 5 s between reps to fight drift.">Start batch</button>
+        <button id="batchUndo" disabled title="Removes the last saved rep and asks for it again. Same as Backspace while the batch runs.">Undo last rep</button>
       </div>
       <div class="prompt" id="batchPrompt" role="status"></div>
       <p>Hold the pose and press <b>Space</b> to capture a rep. <span class="batchcount" id="batchCount">0 reps captured</span></p>
@@ -1464,7 +1465,7 @@ let guided=null,guidedTimer=null,touchTemplates=[],tplOn={},selfT=null,selfTimer
 // off. tplEpoch is the zeroEpoch they were learned under.
 let zeroEpoch=0,tplEpoch=0,tplFrom=null;
 let runRec=null;   // the black box of the last guided run (and the self-test after it)
-const DASH_VERSION="batch: one calibration per row, session survives stop and reload · 2026-11-24";
+const DASH_VERSION="batch: reject reasons, wait for still, undo, finger dropouts flagged per row · 2026-12-30";
 const elText=(id,t)=>{document.getElementById(id).textContent=t;};
 const relMs=now=>now-runRec.t0;
 // ---- errors: kept for the page and, if a run exists, in its log too
@@ -2301,6 +2302,10 @@ const ACCFIT_R_TOL=0.05, ACCFIT_MAX_RMS=0.03, ACCFIT_ANNOUNCE_G=0.02;
 const accFit=META.map(()=>({M:new Float64Array(16),v:new Float64Array(4),yy:0,n:0,lo:[1,1,1],hi:[-1,-1,-1],t:0,last:0}));
 
 function learnAccOffset(sid,st,ax,ay,az,dt){
+  // The batch file stores ONE offset set for all its rows. If the offsets moved between two reps, the
+  // rows and their calUp would be corrected with a value they were not captured under (the replayed
+  // 2026-11-07 run moved the ring by 0.09 g = 5 deg within one run). So: frozen until the export.
+  if(batchActive||batchRows.length)return;
   const f=accFit[sid];
   f.t+=dt;
   if(calState==="run"||st.quietS<ACCFIT_STILL_S||f.t-f.last<ACCFIT_EVERY_S)return;
@@ -2773,7 +2778,8 @@ let batchActive=false, batchState="idle", batchRows=[], batchRepCounts={};
 const BATCH_STORAGE_KEY="gestura_batchRows_v2";
 function persistBatchRows(){
   try{
-    localStorage.setItem(BATCH_STORAGE_KEY,JSON.stringify({rows:batchRows,repCounts:batchRepCounts,session:sessionMeta(),zeros:ZEROS}));
+    localStorage.setItem(BATCH_STORAGE_KEY,JSON.stringify({rows:batchRows,repCounts:batchRepCounts,session:sessionMeta(),zeros:ZEROS,
+      plan:{list:promptPlan,idx:promptIdx,key:promptKey}}));
   }catch(e){ /* quota / unavailable -- capture continues in-memory, just not backed up */ }
 }
 function restoreBatchRows(){
@@ -2791,11 +2797,29 @@ function restoreBatchRows(){
         document.getElementById("batchSession").value=batchSess.number;
         ZEROS.push(...data.zeros);
       }
+      if(data.plan){promptPlan=data.plan.list;promptIdx=data.plan.idx;promptKey=data.plan.key;}   // go on at the same prompt, not at round 1
     }
   }catch(e){ /* corrupt/old-shape backup -- ignore, start fresh */ }
 }
 function clearPersistedBatchRows(){
   try{localStorage.removeItem(BATCH_STORAGE_KEY);}catch(e){}
+}
+// The last exported session, so a later sitting can't reuse its number by accident: a reload puts the
+// field back to 1, and two sittings on one day with the same number share one meta.session.id, which
+// leave-one-session-out would then treat as a single session. Within SESSION_GAP_MS of the last export
+// it is still the same sitting (export, then go on), after that the number moves on by one.
+const LAST_SESSION_KEY="gestura_lastSession_v1", SESSION_GAP_MS=45*60*1000;
+function lastSession(){
+  try{const l=JSON.parse(localStorage.getItem(LAST_SESSION_KEY)||"null");return l&&l.set&&Number.isFinite(l.t)?l:null;}catch(e){return null;}
+}
+function saveLastSession(set,number){
+  try{localStorage.setItem(LAST_SESSION_KEY,JSON.stringify({set,number:clampSession(number),t:Date.now()}));}catch(e){}
+}
+function sessionAfter(l){return clampSession(l.number+(Date.now()-l.t>SESSION_GAP_MS?1:0));}
+function restoreSessionField(){   // on load, only when no reps were restored
+  const l=lastSession(); if(!l||batchRows.length)return;
+  document.getElementById("batchSet").value=l.set;
+  document.getElementById("batchSession").value=sessionAfter(l);
 }
 
 // ===== batch-capture gate: requires a GO noise-baseline check this session =====
@@ -2859,12 +2883,19 @@ function startBatchCapture(){
   // shortcut, console, future UI) that bypasses the DOM disabled state.
   if(!window.BatchGate.satisfied(!!(device&&device.gatt&&device.gatt.connected)))return;
   if(guided||selfT||calState==="run")return;
+  const last=lastSession(), f0=fieldSession();
+  let moved="";
+  if(!batchRows.length&&last&&last.number===Number(f0.number)&&sessionAfter(last)!==last.number){
+    document.getElementById("batchSession").value=sessionAfter(last);
+    moved=`session number moved on to ${sessionAfter(last)}: session ${last.number} was exported a while ago`;
+  }
   const now=fieldSession(), topup=document.getElementById("batchTopup").value;
   // Rows are exported under the session they were captured in, so one export holds one session.
   if(batchRows.length&&batchSess&&(batchSess.set!==now.set||batchSess.number!==now.number)){
     setStatus(`export the ${batchRows.length} reps of ${batchSess.set} session ${batchSess.number} first, then start ${now.set} session ${now.number}`);
     return;
   }
+  if(moved)setStatus(moved);
   batchSess=now;
   batchActive=true;batchState="calibrating";
   if(!batchRows.length)sessionStartedAt=Date.now();
@@ -2885,7 +2916,7 @@ function startBatchCapture(){
 function batchPromptWanted(){return document.getElementById("batchPromptOn").checked;}
 function stopBatchCapture(){
   const wasCal=batchActive&&calState==="run";
-  batchActive=false;batchState="idle";
+  batchActive=false;batchState="idle";batchWaitEnd=0;
   if(wasCal)cancelCalibration();   // its calibration would otherwise finish into nothing and leave the banner up until then
   updateBatchUI();
   updateButtons();
@@ -2904,50 +2935,70 @@ function handRelQuat(id){
   return [s*_hq.w,s*_hq.x,s*_hq.y,s*_hq.z];
 }
 
-function captureBatchSample(){
-  const label=(document.getElementById("batchLabel").value||"").trim().toUpperCase();
-  if(!label){flashBatch(false);return;}
-
+// Why a rep can't be saved right now, or null if it can. wait=true: it usually clears by itself while
+// the pose is held (tremor, a filter still settling), so captureBatchSample() keeps trying for a moment.
+const BATCH_DROP_CLEAR_MS=1000;   // longer than the 0.6 s window: no sample may mix readings from before and after a gap
+function batchBlock(label){
+  if(!label)return {why:"no label"};
+  if(batchPromptWanted()&&promptPlan.length&&!promptCurrent())return {why:"all rounds done, export"};
   // require every sensor to be alive and not flagged bad -- a sample missing a
   // finger is worse than no sample, since Phase 9's feature vector needs all 6
   // st.alive alone is not enough: it is only cleared on disconnect, so a sensor whose
   // packets stopped mid-session would still count as alive and its stale rawHist window
   // would be sampled. Also require a recent frame (same 400 ms the cards use for LIVE).
-  const now=performance.now();
-  const active=META.filter(m=>{const st=S[m.id];return st.alive&&!st.bad&&now-st.last<400;});
-  if(active.length<META.length){flashBatch(false);return;}
-
-  const ready=active.every(m=>{const st=S[m.id],rh=st.rawHist;return rh&&rh.gx.length>=BATCH_MIN_SAMPLES&&st.relHist&&st.relHist.length>=BATCH_MIN_SAMPLES;});
-  if(!ready){flashBatch(false);return;}
-
-  const stillOk=active.every(m=>{
-    const rh=S[m.id].rawHist;
-    return Math.max(windowStd(rh.gx),windowStd(rh.gy),windowStd(rh.gz))<=BATCH_STILL_DPS;
-  });
-  if(!stillOk){flashBatch(false);return;}   // in-transition pose -- reject, stay ARMED, try again
-
+  const now=performance.now(), names=(ms)=>ms.map(m=>m.name).join(", ");
+  const off=META.filter(m=>{const st=S[m.id];return !st.alive||st.bad||now-st.last>=400;});
+  if(off.length)return {why:"no data from "+names(off),wait:true};
   // quality gate (2026-10-31): a rep is only worth training on if the fused orientation
-  // behind it is: link fast enough to integrate (40+ Hz) and no sensor clipped or dropped
-  // a frame since its last zero. The recal between reps no longer re-zeros, so a clip or drop
-  // stays flagged until a full calibration. Reject, stay armed, retry.
-  if(linkHz<HEAL_MIN_HZ){flashBatch(false);return;}
-  // The recal does not move the zero, so a clip or drop since the last FULL calibration stays on
-  // the sensor. Only a real zero can repair lost rotation, so say so instead of failing silently.
-  const untrusted=active.filter(m=>!sensorTrusted(S[m.id]));
-  if(untrusted.length){
-    setStatus(untrusted.map(m=>m.name.toUpperCase()).join(", ")+" clipped or dropped since the last full calibration: stop the batch and start it again (hand in the air, palm down)");
-    flashBatch(false);return;
-  }
-  // and the hand IMU's mount angle has been checked against the fingers this session
+  // behind it is: link fast enough to integrate (40+ Hz) and nothing clipped since the last zero.
+  if(linkHz<HEAL_MIN_HZ)return {why:"link too slow ("+Math.round(linkHz)+" Hz)",wait:true};
+  // The recal does not move the zero, so a clip since the last FULL calibration stays on the sensor.
+  // Lost rotation needs a real zero. A FINGER dropout does not block (2026-12-30): gravity brings its
+  // tilt back, fingerHeadOff() carries its heading over, and the row is flagged in meta.dropped. The
+  // hand's heading is not carried over, and all five fingers are measured against it, so that blocks.
+  const lost=META.filter(m=>{const st=S[m.id];return !(st.clipT<st.zeroT)||(m.id===0&&!(st.dropT<st.zeroT));});
+  if(lost.length)return {why:names(lost)+" lost track: Esc, then Start batch (recalibrates)"};
+  // the hand IMU's mount angle has to be checked against the fingers once after a page load
   // (velcro: it can sit differently every time, see learnMount). HEALTH says "turn hand".
-  if(!mountChecked){flashBatch(false);return;}
-  // and every filter has settled on the pose: right after a move the tilt is still
+  if(!mountChecked)return {why:"tilt and roll the whole hand for 2 s, fingers straight"};
+  if(META.some(m=>now-S[m.id].dropT<BATCH_DROP_CLEAR_MS))return {why:"sensor just came back",wait:true};
+  if(!META.every(m=>{const st=S[m.id],rh=st.rawHist;return rh&&rh.gx.length>=BATCH_MIN_SAMPLES&&st.relHist&&st.relHist.length>=BATCH_MIN_SAMPLES;}))
+    return {why:"not enough samples yet",wait:true};
+  // in-transition pose, or every filter not settled yet: right after a move the tilt is still
   // converging (snap-back), so a rep grabbed then would store a half-way orientation
-  if(!active.every(m=>S[m.id].tiltErr<HEAL_TILT_OK_DEG)){flashBatch(false);return;}
+  const moving=META.filter(m=>{const rh=S[m.id].rawHist;return Math.max(windowStd(rh.gx),windowStd(rh.gy),windowStd(rh.gz))>BATCH_STILL_DPS;});
+  if(moving.length)return {why:"hold still ("+names(moving)+")",wait:true};
+  if(!META.every(m=>S[m.id].tiltErr<HEAL_TILT_OK_DEG))return {why:"still settling, hold still",wait:true};
+  return null;
+}
+// Space means "save this pose as soon as it is still". A hand in the air trembles: on the three real
+// exports a held pose passed the 3 deg/s stillness gate only 74 to 82 % of the time at any one moment,
+// but 97 to 100 % within 2.5 s. So wait for a good window instead of loosening the gate.
+const BATCH_WAIT_MS=2500;
+let batchWaitEnd=0;   // 0 = not waiting
+function captureBatchSample(retry){
+  if(batchWaitEnd&&!retry)return;   // Space again while already waiting
+  const label=(document.getElementById("batchLabel").value||"").trim().toUpperCase();
+  const block=batchBlock(label);
+  if(block){
+    const now=performance.now();
+    if(block.wait&&!batchWaitEnd)batchWaitEnd=now+BATCH_WAIT_MS;
+    if(block.wait&&now<batchWaitEnd){
+      setTimeout(()=>{if(batchWaitEnd&&batchState==="armed")captureBatchSample(true);},100);
+      return;
+    }
+    batchWaitEnd=0;
+    flashBatch(false,block.why);
+    setStatus("rep not saved: "+block.why);
+    return;
+  }
+  batchWaitEnd=0;
 
   const idx=(batchRepCounts[label]||0)+1;
   const pc=promptCurrent();
-  const sample={label,idx,t:Date.now(),posture:(batchPromptWanted()&&pc)?pc.posture:null,
+  const sample={label,idx,t:Date.now(),prompted:false,
+    dropped:META.filter(m=>!(S[m.id].dropT<S[m.id].zeroT)).map(m=>m.id),   // fingers that lost frames since the last zero
+    posture:(batchPromptWanted()&&pc)?pc.posture:null,
     calUp:META.map(m=>S[m.id].calUp?S[m.id].calUp.map(r3):null)};
   META.forEach(m=>{
     const st=S[m.id],rh=st.rawHist;
@@ -2966,9 +3017,14 @@ function captureBatchSample(){
   });
   batchRows.push(sample);
   batchRepCounts[label]=idx;
-  if(batchPromptWanted()&&pc&&pc.label===label)promptIdx++;   // advance only when the prompted class was the one captured
+  if(batchPromptWanted()&&pc&&pc.label===label){promptIdx++;sample.prompted=true;}   // advance only when the prompted class was the one captured
   persistBatchRows();
   flashBatch(true);
+  if(sample.prompted&&!promptCurrent()){   // plan finished: stop here, or the next Space would add an extra rep of the last letter
+    stopBatchCapture();
+    setStatus(`all ${BATCH_ROUNDS} rounds done, ${batchRows.length} reps: press Export batch CSV`);
+    return;
+  }
 
   batchState="recal";
   updateBatchUI();
@@ -2978,11 +3034,23 @@ function captureBatchSample(){
   },"recal");
 }
 
-function flashBatch(ok){
+// Takes back the last saved rep (wrong letter, sloppy pose) and puts its prompt back.
+function undoLastRep(){
+  if(!batchRows.length||batchWaitEnd)return;
+  const s=batchRows.pop();
+  batchRepCounts[s.label]=Math.max(0,(batchRepCounts[s.label]||0)-1);
+  if(s.prompted&&promptIdx>0)promptIdx--;
+  if(batchRows.length)persistBatchRows();else clearPersistedBatchRows();
+  setStatus(`removed ${s.label} rep ${s.idx}, ${batchRows.length} left`);
+  updateBatchUI();
+}
+
+function flashBatch(ok,why){
   const el=document.getElementById("batchflash");
+  el.title=why||"";   // the CSS shows this text (attr(title)) on a rejected rep
   el.className="batchflash "+(ok?"ok":"bad");
   clearTimeout(flashBatch._t);
-  flashBatch._t=setTimeout(()=>{el.className="batchflash";},260);
+  flashBatch._t=setTimeout(()=>{el.className="batchflash";},ok?260:1800);   // a reason needs time to be read
 }
 
 function updateBatchUI(){
@@ -3002,6 +3070,7 @@ function updateBatchUI(){
     document.getElementById("batchCount").textContent=`${batchRows.length} reps captured`;
   }
   document.getElementById("batchCsv").disabled=batchActive||batchRows.length===0;
+  document.getElementById("batchUndo").disabled=batchRows.length===0;
   showPrompt();
   updateBatchGrid();
 }
@@ -3122,6 +3191,8 @@ function updateBatchGrid(){
 
 // One JSON line that says how the file was made (schema 1, spec S02). The checker needs the
 // accel offsets: raw accel stays raw in the CSV, so the pinky's zero-g error travels with the file.
+// dropped lists, per row, the sensor ids that lost frames since the last zero: their heading was carried
+// across the gap, not measured. Gravity features don't care, quat and dir do.
 // posture is one code per row (null when prompt mode was off). The text must never contain the hand-relative marker word, batch_io reads that as a flag.
 // A file can span several calibrations (stop + start after a clip). calUps lists the different
 // calUp sets, calRow says which one each row was captured under. calUp alone is the last one.
@@ -3142,7 +3213,8 @@ function batchMeta(){
     curlMode:DISPLAY.curlMode,
     link:{hzMean:LINK.hzN?r3(LINK.hzSum/LINK.hzN):null,lostFrames:LINK.lost},
     zeros:ZEROS.slice(),
-    posture:batchRows.map(r=>r.posture||null)};
+    posture:batchRows.map(r=>r.posture||null),
+    dropped:batchRows.map(r=>r.dropped||[])};
 }
 // Two-click "Start new session": the first click arms it for 4 s, the second clears the reps in
 // memory, the rep counts and the browser backup, and restarts the prompt plan. If there was
@@ -3164,7 +3236,8 @@ function startNewSession(){
   batchRows=[];batchRepCounts={};batchSess=null;sessionStartedAt=null;
   promptPlan=[];promptIdx=0;promptKey=null;
   clearPersistedBatchRows();
-  if(had){const f=document.getElementById("batchSession");f.value=clampSession(Number(f.value)+1);}
+  const f=document.getElementById("batchSession"), last=lastSession();
+  if(had||(last&&last.number===Number(f.value)))f.value=clampSession(Number(f.value)+1);   // also after a reload, when only the export is remembered
   updateBatchUI();
 }
 function fieldSession(){return {set:document.getElementById("batchSet").value,number:pad2(clampSession(document.getElementById("batchSession").value))};}
@@ -3194,6 +3267,8 @@ function exportBatchCSV(){
   }
   const sess=sessionMeta();
   downloadCSV(lines.join("\n"),batchFileName(sess.set,sess.number,Date.now()));
+  saveLastSession(sess.set,sess.number);
+  setStatus(`exported ${batchRows.length} reps of ${sess.set} session ${sess.number}. Next sitting: press Start new session`);
   // Safely on disk now. Clear memory AND storage: clearing only storage left batchRows
   // in memory, so the next capture re-persisted (and the next export re-exported) every
   // row that had already been exported. batchRepCounts is kept on purpose: it drives the
@@ -3213,7 +3288,8 @@ document.addEventListener("keydown",e=>{
   // off). Don't steal typing out of the label field either. startBatchCapture() blurs
   // its own button so the normal flow (click, then Space) still lands on <body>.
   if(tag==="INPUT"||tag==="SELECT"||tag==="TEXTAREA"||tag==="BUTTON")return;
-  if(e.code==="Space"&&batchState==="armed"){e.preventDefault();captureBatchSample();}
+  if(e.code==="Space"){e.preventDefault();if(batchState==="armed"&&!e.repeat)captureBatchSample();}   // always swallowed: during the recal Space would scroll the page
+  if(e.code==="Backspace"&&!e.repeat&&batchState!=="calibrating"){e.preventDefault();undoLastRep();}
 });
 
 function setStatus(t,cls){document.getElementById("status").textContent=t;
@@ -3511,6 +3587,7 @@ document.getElementById("batchPromptOn").addEventListener("change",updateBatchUI
 document.getElementById("batchSet").addEventListener("change",updateBatchUI);
 document.getElementById("batchTopup").addEventListener("input",updateBatchUI);
 document.getElementById("newSession").addEventListener("click",startNewSession);
+document.getElementById("batchUndo").addEventListener("click",e=>{undoLastRep();e.target.blur();});   // blur: the next Space must capture, not click Undo again
 document.querySelectorAll("#traceview button").forEach(b=>{
   b.addEventListener("click",()=>{
     traceMode=b.dataset.v;
@@ -3527,7 +3604,7 @@ if(!supportOk()){
 }
 
 buildScene();buildCards();buildBatchGrid();buildTouchPanel();
-restoreBatchRows();updateBatchUI();updateButtons();
+restoreBatchRows();restoreSessionField();updateBatchUI();updateButtons();
 refreshCards();
 </script>
 </body>

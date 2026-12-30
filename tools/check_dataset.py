@@ -21,7 +21,14 @@ one or more batch CSVs (or folders of them) written by the dashboard's
      "stuck thumb" fault in 08-ble-wireless-dashboard/README.md)
    - the same row twice (one export re-saved, or the pre-fix double export)
 
-2. Coverage: reps per letter per session, against the Phase 8 target
+2. Things worth a look (warnings, they never fail the run):
+   - a rep that looks like another letter: its 3 nearest reps of the same session all
+     carry one other label. Usually the wrong shape was held, or the shape was sloppy.
+   - fingers that lost frames since the last calibration (meta dropped)
+   - one session id with a pause of over 45 min in it: probably two sittings that share
+     a number, which leave-one-session-out would treat as one
+
+3. Coverage: reps per letter per session, against the Phase 8 target
    (--goal-reps total per letter, spread over --goal-sessions sessions).
    Missing coverage is a warning, not a failure, unless --strict.
 
@@ -44,11 +51,14 @@ from collections import defaultdict
 import numpy as np
 
 from batch_io import META_SCHEMA, SENSORS, find_csvs, load_batch, offsets_of, session_key
+from train_baseline import features, standardise_fit
 
 QUAT_NORM_TOL = 0.01      # exported at 6 decimals, so a real unit quaternion is far inside this
 ACCEL_MIN_G = 0.8         # held-still pose: |a| should be ~1 g. Wider than the
 ACCEL_MAX_G = 1.2         # noise-baseline check on purpose, it's a sanity bound
 HAND_REMAP = "hand_fwd_pX"   # REMAP_HAND in train_baseline.py
+SUSPECT_K = 3             # neighbours that must all agree on another label
+SESSION_GAP_MIN = 45      # same number as SESSION_GAP_MS in the dashboard
 DROPPED_G = 0.05          # firmware sends all-zero for a sensor whose read failed
 
 
@@ -126,6 +136,66 @@ def check_file(bf, problems, warnings):
             bad(f"rep {lab}#{rep} appears {len(rows)} times")
 
 
+def by_session(files):
+    """{session: [(file, row), ...]} over all files, unknown sessions left out."""
+    out = defaultdict(list)
+    for bf in files:
+        for r in range(len(bf.labels)):
+            if session_key(bf) != "?":
+                out[session_key(bf)].append((bf, r))
+    return out
+
+
+def suspect_labels(files):
+    """Reps whose SUSPECT_K nearest reps of the same session all carry one other label.
+
+    Distance is over the standardised quat features. Only sensible inside one session, where
+    the reps of a letter sit close together. A letter with too few reps to have SUSPECT_K
+    neighbours of its own is skipped."""
+    out = []
+    X = {id(bf): features(bf, "quat") for bf in files if len(bf.labels)}
+    for sess, rows in sorted(by_session(files).items()):
+        F = np.array([X[id(bf)][r] for bf, r in rows])
+        y = [bf.labels[r] for bf, r in rows]
+        if not np.all(np.isfinite(F)):
+            continue                              # reported as a problem already
+        mu, sd = standardise_fit(F)
+        Z = (F - mu) / sd
+        for i, (bf, r) in enumerate(rows):
+            if y.count(y[i]) <= SUSPECT_K:
+                continue
+            d = ((Z - Z[i]) ** 2).sum(1)
+            d[i] = np.inf                         # not its own neighbour
+            near = {y[j] for j in np.argsort(d)[:SUSPECT_K]}
+            if len(near) == 1 and y[i] not in near:
+                out.append(f"{bf.path.name}: rep {y[i]}#{bf.reps[r]} looks like {near.pop()} "
+                           "(its nearest reps this session). Wrong shape or sloppy hold?")
+    return out
+
+
+def session_gaps(files):
+    out = []
+    for sess, rows in sorted(by_session(files).items()):
+        t = np.sort([bf.t_ms[r] for bf, r in rows])
+        gap = np.diff(t).max() / 60000 if len(t) > 1 else 0
+        if gap > SESSION_GAP_MIN:
+            out.append(f"session {sess}: {gap:.0f} min pause inside it. If the glove came off, these are "
+                       "two sessions and need two numbers")
+    return out
+
+
+def dropout_notes(files):
+    out = []
+    for bf in files:
+        d = bf.meta.get("dropped") if isinstance(bf.meta, dict) else None
+        if not isinstance(d, list) or not any(d):
+            continue
+        per = [f"{SENSORS[s]} {n}" for s in range(6) if (n := sum(s in row for row in d))]
+        out.append(f"{bf.path.name}: {sum(map(bool, d))} of {len(d)} reps were taken after a sensor lost frames "
+                   f"({', '.join(per)}). Gravity features are fine, headings (quat, dir) were bridged")
+    return out
+
+
 def coverage_report(files, goal_reps, goal_sessions):
     """Print a letter x session table. Returns the letters short of the goal."""
     counts = defaultdict(lambda: defaultdict(int))     # letter -> session -> reps
@@ -189,6 +259,10 @@ def main():
                 problems.append(f"{where}: exact duplicate of {first_seen[key]}")
             else:
                 first_seen[key] = where
+
+    warnings += dropout_notes(files) + session_gaps(files)
+    if all(bf.header_ok for bf in files):
+        warnings += suspect_labels(files)
 
     print(f"Checked {len(files)} file(s), {sum(len(bf.labels) for bf in files)} rows.")
     for w in warnings:

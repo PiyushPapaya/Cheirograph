@@ -15,7 +15,7 @@ The header comment inside every exported CSV lists the exact columns.
 Three comment lines, then the column header, then one row per rep:
 
 1. Two plain comment lines that say what the raw and quaternion columns mean.
-2. `# meta {...}`: one line of JSON (schema 1) that says how the file was made. It holds the dashboard version and script hash, the device name, the accel zero-g `offsets` (6 x 3, in g), gyro `bias` and `noise` (6 x 3, in deg/s), `calUp` per sensor (the last calibration), `calUps` and `calRow` (every calibration in the file, and which one each row was captured under), the hand mount angle, hand axes, curl mode, link rate and lost frames since connect, and the times of every calibration and Zero press. `device.flags` are the two firmware flag bits, `session` is set, number and id, `posture` is one code per row (`null` without prompt mode).
+2. `# meta {...}`: one line of JSON (schema 1) that says how the file was made. It holds the dashboard version and script hash, the device name, the accel zero-g `offsets` (6 x 3, in g), gyro `bias` and `noise` (6 x 3, in deg/s), `calUp` per sensor (the last calibration), `calUps` and `calRow` (every calibration in the file, and which one each row was captured under), the hand mount angle, hand axes, curl mode, link rate and lost frames since connect, and the times of every calibration and Zero press. `device.flags` are the two firmware flag bits, `session` is set, number and id, `posture` is one code per row (`null` without prompt mode). `dropped` lists per row the sensor ids that lost frames since the last zero (empty = clean): the heading of those fingers was bridged, not measured.
 3. The column header: `label,rep,t_ms`, 36 raw columns (6 sensors x ax..gz, sensor frame, offsets NOT removed), 24 quaternion columns.
 
 Why the offsets travel with the file: the pinky's accelerometer reads about 0.25 g off in X even when still, so its raw `|a|` is about 0.75 g. The CSV keeps raw values so they can be reprocessed. `check_dataset.py` subtracts the file's offsets before it tests for 1 g. A dead sensor still fails. Files from before this line have no meta: the checker uses the built-in offsets and warns.
@@ -24,7 +24,7 @@ Batch Capture stays locked until the in-browser **Noise Check** has returned GO 
 
 ## Where files go
 
-Put exports in `ml/dataset/`. CSVs under `ml/` are gitignored until the dataset is final.
+Put exports in `ml/dataset/raw/` (the tools search subfolders too, so `ml/dataset/` works as a path). CSVs under `ml/` are gitignored until the dataset is final.
 
 ## File names
 
@@ -56,7 +56,7 @@ Re-seat the glove and change hand position between sessions. Variety between ses
 
 ## After every session
 
-1. Rename the exports and move them into `ml/dataset/`.
+1. Move the exports into `ml/dataset/raw/`. Only files from an older dashboard need renaming.
 2. Run `python tools/check_dataset.py ml/dataset/`. Fix or re-record anything it flags. Never hand-edit a sample file.
 3. Log the session in DOCUMENTATION.md: letters, reps, anything odd.
 

@@ -283,7 +283,26 @@ def leave_one_session_out(X, y, sess, k):
     for s in np.unique(sess):
         te = sess == s
         preds[te] = knn_predict(X[~te], y[~te], X[te], k)
-    return (preds == y).mean(), preds
+    ok = scorable(y, sess)
+    return ((preds == y)[ok].mean() if ok.any() else 0.0), preds
+
+
+def scorable(y, sess):
+    """True for reps whose letter also exists in another session.
+
+    With that session held out, a letter recorded in only one session is not in the training
+    data at all, so it can only be scored wrong. That says nothing about the features. Such
+    reps still train the other folds, they just don't count in the score."""
+    sessions_of = {}
+    for lab, s in zip(y, sess):
+        sessions_of.setdefault(lab, set()).add(s)
+    return np.array([len(sessions_of[lab]) > 1 for lab in y])
+
+
+def warn_unscored(y, ok):
+    if not ok.all():
+        print(f"NOTE: {', '.join(sorted(set(y[~ok])))} recorded in one session only, left out of the "
+              "leave-one-session-out score.\n")
 
 
 def confusion(y, pred, labels):
@@ -314,11 +333,11 @@ def minutes_since_zero(bf):
     return out
 
 
-def report_drift(files, y, all_preds):
+def report_drift(files, y, all_preds, scored):
     """Accuracy per time bin. Heading sets should fall off as the bins get later,
     gravity sets should not: that is the drift the choice rule in S06 tests for."""
     mins = np.concatenate([minutes_since_zero(f) for f in files])
-    known = np.isfinite(mins)
+    known = np.isfinite(mins) & scored
     print(f"\nAccuracy vs minutes since the last zero (leave-one-session-out), "
           f"{int(known.sum())} of {len(y)} reps have a time:")
     if not known.any() or not all_preds:
@@ -361,6 +380,12 @@ def main():
     n_sess = len(set(sess) - {"?"})
     print(f"{len(y)} reps, {len(labels)} letters, {n_sess} sessions, k = {args.k}\n")
 
+    ok = scorable(y, sess)
+    if n_sess >= 2 and "?" not in sess:
+        warn_unscored(y, ok)
+        if not ok.any():
+            sys.exit("no letter was recorded in two sessions, nothing to score")
+
     rng = np.random.default_rng(args.seed)
     print(f"{'features':<11}{'dims':>5}{'random split':>15}{'leave-one-session-out':>24}")
     best, all_preds = None, {}
@@ -380,22 +405,26 @@ def main():
         print(f"{kind:<11}{X.shape[1]:>5}{acc_rand:>15.1%} {loso_txt}{drift}")
 
     if args.report_drift:
-        report_drift(files, y, all_preds)
+        report_drift(files, y, all_preds, ok)
 
     if best is None:
         return
     kind, acc, preds = best
-    m = confusion(y, preds, labels)
+    labels = sorted(set(y[ok]) | set(preds[ok]))
+    m = confusion(y[ok], preds[ok], labels)
     print(f"\nConfusion matrix, '{kind}' features, leave-one-session-out "
           "(rows = true letter, columns = predicted)")
-    print("     " + "".join(f"{l:>4}" for l in labels))
+    w = max(4, max(map(len, labels)) + 1)         # room for REST, SPACE and pose names
+    print(" " * (w + 1) + "".join(f"{l:>{w}}" for l in labels))
     for i, l in enumerate(labels):
-        print(f"{l:>4} " + "".join(f"{v:>4}" if v else "   ." for v in m[i]))
+        print(f"{l:>{w}} " + "".join(f"{v or '.':>{w}}" for v in m[i]))
 
     # recall = of the reps that really were this letter, the share read as it
     recall = m.diagonal() / np.maximum(m.sum(1), 1)
     print(f"\nPer-letter recall, '{kind}' features, leave-one-session-out (worst first):")
     for i in np.argsort(recall, kind="stable"):
+        if not m[i].sum():
+            continue                              # only ever predicted, never true here
         print(f"  {labels[i]:>6}  {recall[i]:6.1%}  ({m[i, i]}/{m[i].sum()})")
 
     pairs = [(m[i, j] + m[j, i], labels[i], labels[j])
