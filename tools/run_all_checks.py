@@ -18,8 +18,11 @@ import re
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import unquote
+
+WORKERS = 4   # scripts at a time: each one is its own process, so threads are enough to wait on them
 
 ROOT = Path(__file__).resolve().parent.parent
 TOOLS = ROOT / "tools"
@@ -54,12 +57,11 @@ def check_md5():
 
 
 def check_scripts(pattern, launcher, skip=()):
-    fails, n = [], 0
-    for f in sorted(TOOLS.glob(pattern)):
-        if f.name in skip:
-            continue
-        n += 1
-        rc, out = run(launcher + [str(f)])
+    scripts = [f for f in sorted(TOOLS.glob(pattern)) if f.name not in skip]
+    n, fails = len(scripts), []
+    with ThreadPoolExecutor(WORKERS) as pool:
+        results = list(pool.map(lambda f: run(launcher + [str(f)]), scripts))
+    for f, (rc, out) in zip(scripts, results):
         if rc != 0:
             fails.append(f"{f.name}: {out.strip().splitlines()[-1] if out.strip() else 'exit ' + str(rc)}")
     return not fails, f"{n} scripts" if not fails else "; ".join(fails)
